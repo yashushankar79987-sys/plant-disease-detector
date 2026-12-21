@@ -1,621 +1,586 @@
-CROP_DISEASES = {
-    "Tomato": {
-        "Healthy Leaf": {
-            "reason": "The leaf is mostly healthy green with minimal spots.",
-            "cause": "Balanced watering, good sunlight, and proper nutrition.",
-            "natural_solutions": [
-                "Continue regular watering at the base (soil level) rather than on the leaves.",
-                "Apply homemade compost or vermicompost once a month to keep soil healthy.",
-                "Inspect the underside of leaves weekly for early signs of pests."
-            ],
-            "scientific_solutions": [
-                "No chemical treatment or fungicide is needed for a healthy plant.",
-                "Continue a balanced NPK fertilizer schedule suited for tomato growth stages.",
-                "Ensure proper plant spacing to reduce future fungal risk."
-            ]
-        },
-        "Early Blight / Leaf Spot": {
-            "reason": "Brown or dark patches detected on the leaf surface.",
-            "cause": "Fungal infection (Alternaria), often spread by wet leaves and warm weather.",
-            "natural_solutions": [
-                "Remove and destroy badly affected lower leaves (do not compost them).",
-                "Mix 5 ml of neem oil + a few drops of mild liquid soap in 1 liter of water and spray every 7 days.",
-                "Apply dry straw or mulch around the plant base to stop soil splash onto leaves.",
-                "Water strictly at the base early in the morning so leaves stay dry."
-            ],
-            "scientific_solutions": [
-                "Spray a protective fungicide such as Copper Oxychloride or Mancozeb as per label instructions.",
-                "For severe spread, Chlorothalonil-based fungicides are commonly recommended by agricultural officers.",
-                "Rotate fungicide types across sprays to reduce resistance."
-            ]
-        },
-        "Yellowing / Chlorosis": {
-            "reason": "High percentage of yellow area detected on the leaf.",
-            "cause": "Nitrogen or magnesium deficiency, overwatering, or early viral/root stress.",
-            "natural_solutions": [
-                "Allow the top 1–2 inches of soil to dry out before watering again.",
-                "Top-dress the soil with well-rotted cow dung manure or vermicompost.",
-                "For magnesium deficiency, dissolve 1 teaspoon of Epsom salt in 1 liter of water and spray lightly on leaves.",
-                "Remove completely yellow older leaves so the plant focuses energy on new growth."
-            ],
-            "scientific_solutions": [
-                "Apply a water-soluble balanced NPK fertilizer (e.g., 19:19:19) or Urea if Nitrogen is low.",
-                "Use a chelated micronutrient foliar spray (Iron, Zinc, Magnesium) if yellowing persists.",
-                "If leaves curl with yellow patches, check for whiteflies/aphids and consult a local agri-clinic."
-            ]
-        },
-        "Powdery Mildew": {
-            "reason": "Pale white powdery patches detected on the leaf.",
-            "cause": "Fungal spores thriving in humid, crowded conditions.",
-            "natural_solutions": [
-                "Prune crowded branches to improve sunlight and airflow.",
-                "Mix 1 tablespoon of baking soda + ½ teaspoon of mild liquid soap in 1 liter of water and spray affected leaves.",
-                "Diluted milk (1 part milk to 9 parts water) sprayed in sunlight can help suppress mild mildew.",
-                "Use a neem oil spray once a week in the evening."
-            ],
-            "scientific_solutions": [
-                "Apply Wettable Sulfur (80% WP) according to the manufacturer's recommended dosage.",
-                "For stubborn infections, systemic fungicides like Hexaconazole or Azoxystrobin are commonly used.",
-                "Avoid applying sulfur sprays during peak afternoon heat to prevent leaf burn."
-            ]
-        }
-    },
+# Complete 50-Plant + General Database for Kisan Leaf Doctor
+# Compatible with app.py: order is always [Healthy, Brown/Blight, Yellow/Stress, White/Mildew]
 
-    "Potato": {
+def _build_entry(brown_name, brown_cause, yellow_name, yellow_cause, white_name, white_cause, extra_nat=None, extra_sci=None):
+    nat_extra = [extra_nat] if extra_nat else []
+    sci_extra = [extra_sci] if extra_sci else []
+    return {
         "Healthy Leaf": {
-            "reason": "The leaf is vibrant green with very few discolored spots.",
-            "cause": "Good soil health and disease-free conditions.",
+            "reason": "The leaf is mostly vibrant green with minimal discoloration or spots.",
+            "cause": "Balanced watering, good sunlight, healthy soil, and low pest/disease pressure.",
             "natural_solutions": [
-                "Keep soil evenly moist and ensure proper drainage around the ridges.",
-                "Apply organic compost or wood ash in moderation for healthy tubers.",
-                "Practice crop rotation every season to keep soil disease-free."
+                "Continue watering at the soil base rather than wetting the leaves.",
+                "Apply well-rotted compost or vermicompost regularly to keep soil strong.",
+                "Inspect the underside of leaves once a week for early signs of pests."
             ],
             "scientific_solutions": [
-                "No fungicide or pesticide treatment is currently required.",
-                "Maintain standard NPK fertilization as per soil test recommendations.",
-                "Monitor weather forecasts—cool, wet periods increase blight risk."
+                "No chemical spray or fungicide is currently required.",
+                "Maintain a balanced NPK fertilizer schedule suited to the crop's growth stage.",
+                "Ensure proper plant spacing for airflow to reduce future disease risk."
             ]
         },
-        "Late / Early Blight": {
-            "reason": "Dark brown lesions or dry patches found on the leaf.",
-            "cause": "Fungal/oomycete blight caused by cool, wet conditions.",
+        brown_name: {
+            "reason": "Brown, dark, or necrotic spots/patches were detected on the leaf surface.",
+            "cause": brown_cause,
             "natural_solutions": [
-                "Remove and bury/burn infected leaves immediately to stop rapid spread.",
-                "Avoid overhead sprinklers; water along the furrows only.",
-                "Spray a preventive mix of neem oil and water during humid weather.",
-                "Keep ridges well-earthed up so spores do not wash down onto tubers."
-            ],
+                "Remove and destroy badly affected leaves away from the field (do not compost).",
+                "Water strictly at the base early in the morning so leaves stay dry.",
+                "Spray diluted neem oil (5 ml + a few drops of mild liquid soap in 1L water) every 7–10 days.",
+                "Apply mulch around the base to prevent soil-borne spores from splashing up."
+            ] + nat_extra,
             "scientific_solutions": [
-                "Apply a preventive fungicide like Mancozeb or Copper Oxychloride as directed on the label.",
-                "During active late blight outbreaks, Metalaxyl + Mancozeb or Cymoxanil + Mancozeb are widely used.",
-                "Follow recommended pre-harvest intervals strictly before digging potatoes."
-            ]
-        },
-        "Yellowing / Nutrient Stress": {
-            "reason": "Significant yellowing across the leaf.",
-            "cause": "Poor drainage, Nitrogen/Magnesium deficiency, or aging leaves.",
-            "natural_solutions": [
-                "Check field drainage and clear any standing water around roots.",
-                "Add aged compost, cow dung slurry, or green manure around the base.",
-                "Avoid overwatering when plants are maturing."
-            ],
-            "scientific_solutions": [
-                "Apply a balanced NPK or Nitrogen top-dressing if yellowing appears on younger leaves.",
-                "Use a foliar micronutrient spray (Magnesium Sulfate / Zinc Sulfate) if deficiency symptoms continue.",
-                "Consult a local agricultural extension officer if yellowing appears in wilting patches."
-            ]
-        },
-        "Powdery Mildew": {
-            "reason": "White dusty coating noticed on the leaf.",
-            "cause": "Dry days with cool, humid nights.",
-            "natural_solutions": [
-                "Ensure good spacing between rows for airflow.",
-                "Spray baking soda solution (1 tbsp baking soda + a few drops of soap in 1L water) early in the morning.",
-                "Apply diluted neem oil spray every 7 days."
-            ],
-            "scientific_solutions": [
-                "Apply Wettable Sulfur fungicide as per label instructions.",
-                "If spreading quickly, consider a recommended triazole fungicide after consulting a local agri-dealer."
-            ]
-        }
-    },
-
-    "Rice (Paddy)": {
-        "Healthy Leaf": {
-            "reason": "The leaf blade is uniformly green without major lesions.",
-            "cause": "Good water management, balanced nutrients, and low pest pressure.",
-            "natural_solutions": [
-                "Maintain proper water level and avoid prolonged stagnation when not needed.",
-                "Incorporate green manure or vermicompost before transplanting.",
-                "Keep field bunds free from weeds that harbor pests."
-            ],
-            "scientific_solutions": [
-                "No fungicide or pesticide spray is required.",
-                "Continue split application of Nitrogen (Urea) based on crop stage."
-            ]
-        },
-        "Rice Blast / Brown Spot": {
-            "reason": "Dark brown or spindle-shaped spots detected on the leaf.",
-            "cause": "Fungal infection (Magnaporthe or Bipolaris), favored by high humidity, heavy dew, and excess Nitrogen.",
-            "natural_solutions": [
-                "Avoid applying excess Urea/Nitrogen fertilizer when spots appear.",
-                "Spray neem seed kernel extract (NSKE) or diluted neem oil as a preventive measure.",
-                "Drain excess standing water briefly to lower field humidity if practical.",
-                "Remove badly infected stubble after harvest."
-            ],
-            "scientific_solutions": [
-                "For Rice Blast, fungicides such as Tricyclazole or Isoprothiolane are commonly recommended.",
-                "For Brown Spot, Mancozeb or Propiconazole may be used as per product label instructions.",
-                "Consult a local agricultural officer before spraying during flowering stage."
-            ]
-        },
-        "Yellowing / Nitrogen or Zinc Deficiency": {
-            "reason": "Large yellow areas detected across the leaf blade.",
-            "cause": "Often caused by Nitrogen/Zinc deficiency, poor drainage, or viral infection (Tungro).",
-            "natural_solutions": [
-                "Apply well-decomposed farmyard manure or green leaf manure.",
-                "Drain stagnant water if roots are suffocating or turning dark.",
-                "Use neem oil spray to help deter leafhoppers that spread yellowing viruses."
-            ],
-            "scientific_solutions": [
-                "Top-dress Nitrogen (Urea) in small split doses after checking leaf color.",
-                "Apply Zinc Sulfate as a soil application or foliar spray if young leaves turn pale yellow/rusty.",
-                "If yellowing occurs in patches with stunting, inspect for green leafhoppers and consult an agri-expert."
-            ]
-        },
-        "Pale / Fungal Sheath Coating": {
-            "reason": "Noticeable white or pale gray patches on the leaf.",
-            "cause": "High humidity, dense planting, or fungal/pest stress.",
-            "natural_solutions": [
-                "Maintain proper plant spacing for sunlight and airflow.",
-                "Avoid over-irrigating during cloudy, humid weather.",
-                "Spray diluted neem oil in the evening to deter sucking pests."
-            ],
-            "scientific_solutions": [
-                "Use a recommended fungicide such as Hexaconazole or Validamycin if fungal lesions are spreading.",
-                "Always follow label dosage and avoid spraying in windy conditions."
-            ]
-        }
-    },
-
-    "Wheat": {
-        "Healthy Leaf": {
-            "reason": "The wheat leaf is bright green with minimal discoloration.",
-            "cause": "Healthy root development and disease-free growing conditions.",
-            "natural_solutions": [
-                "Follow timely irrigation at critical growth stages (crown root, tillering, flowering).",
-                "Add organic compost during land preparation.",
-                "Keep the field free from grassy weeds."
-            ],
-            "scientific_solutions": [
-                "No fungicide spray is currently needed.",
-                "Continue balanced NPK fertilization as recommended for your region."
-            ]
-        },
-        "Leaf Rust / Brown Blight": {
-            "reason": "Brownish or rust-colored spots/patches detected on the leaf.",
-            "cause": "Fungal rust or leaf blight favored by cool mornings, dew, and moderate temperatures.",
-            "natural_solutions": [
-                "Remove heavily infected volunteer wheat plants around field edges.",
-                "Avoid excessive Nitrogen fertilizer which makes leaves overly soft and prone to rust.",
-                "Spray neem-based extract as a mild preventive support in early stages."
-            ],
-            "scientific_solutions": [
-                "Apply a triazole fungicide such as Propiconazole or Tebuconazole as per label guidelines.",
-                "Mancozeb is sometimes used for preventive leaf blight protection.",
-                "Grow rust-resistant wheat varieties in future seasons."
-            ]
-        },
-        "Yellowing / Stripe Rust or Nutrient Stress": {
-            "reason": "Significant yellowing observed on the leaf.",
-            "cause": "Can be Nitrogen/Sulfur deficiency, waterlogging, or early Yellow/Stripe Rust.",
-            "natural_solutions": [
-                "Drain excess water if the field is waterlogged after rain or irrigation.",
-                "Apply well-rotted manure or compost to improve soil fertility.",
-                "Inspect the leaf closely for yellow powder streaks (a sign of stripe rust)."
-            ],
-            "scientific_solutions": [
-                "If caused by nutrient shortage, apply Urea (Nitrogen) or Sulfur fertilizer as appropriate.",
-                "If yellow powdery pustules are present, spray Propiconazole or Azoxystrobin as advised by local agri-officers."
-            ]
-        },
-        "Powdery Mildew": {
-            "reason": "White powdery patches detected on the leaf surface.",
-            "cause": "Fungal infection thriving in dense crops with cool, humid weather.",
-            "natural_solutions": [
-                "Ensure proper spacing and avoid over-fertilizing with Nitrogen.",
-                "Spray baking soda solution (1 tbsp per liter of water + mild soap) on small affected areas.",
-                "Use diluted neem oil spray for organic suppression."
-            ],
-            "scientific_solutions": [
-                "Apply Wettable Sulfur or a systemic fungicide like Tebuconazole/Propiconazole per label instructions.",
-                "Monitor surrounding plants closely and spray early before the disease reaches the flag leaf."
-            ]
-        }
-    },
-
-    "Maize (Corn)": {
-        "Healthy Leaf": {
-            "reason": "The leaf is strong, wide, and mostly healthy green.",
-            "cause": "Adequate sunlight, balanced soil moisture, and good nutrition.",
-            "natural_solutions": [
-                "Water deeply at the base, especially during tasseling and silking stages.",
-                "Use organic mulch between rows to retain moisture.",
-                "Check leaf whorls regularly for fall armyworm or caterpillars."
-            ],
-            "scientific_solutions": [
-                "No fungicide treatment is needed.",
-                "Continue split Nitrogen application at knee-high and tasseling stages."
-            ]
-        },
-        "Leaf Blight / Brown Spot": {
-            "reason": "Brown or tan elongated lesions detected on the leaf.",
-            "cause": "Fungal leaf blight (Northern/Southern corn leaf blight) spread by warm, humid weather.",
-            "natural_solutions": [
-                "Remove and destroy heavily blighted lower leaves.",
-                "Practice crop rotation with legumes (like beans or pulses) next season.",
-                "Spray diluted neem oil (5 ml/liter water) as an organic preventive measure."
-            ],
-            "scientific_solutions": [
-                "Apply Mancozeb or Azoxystrobin + Propiconazole as directed on the label if lesions spread above the ear leaf.",
-                "Consult a local agricultural extension worker for recommended dosage."
-            ]
-        },
-        "Yellowing / Nitrogen Deficiency": {
-            "reason": "Broad yellowing noticed along the leaf.",
-            "cause": "Nitrogen deficiency (often forming a V-shape yellowing), poor drainage, or root stress.",
-            "natural_solutions": [
-                "Loosen compacted soil gently around rows and clear standing water.",
-                "Side-dress with compost, vermicompost, or well-rotted manure.",
-                "Avoid overwatering in heavy clay soils."
-            ],
-            "scientific_solutions": [
-                "Apply a Nitrogen top-dressing (Urea) or balanced NPK fertilizer.",
-                "Use a Zinc Sulfate foliar spray if younger leaves show pale yellow bands."
-            ]
-        },
-        "Downy / Powdery Mildew": {
-            "reason": "Whitish streaks or powdery patches found on the leaf.",
-            "cause": "Fungal/oomycete mildew favored by high humidity and morning dew.",
-            "natural_solutions": [
-                "Remove and destroy severely infected young plants so they do not spread spores.",
-                "Improve air circulation by keeping rows free of tall weeds.",
-                "Spray baking soda + soap water or dilute neem oil early in the day."
-            ],
-            "scientific_solutions": [
-                "For downy mildew, Metalaxyl-based seed treatment is best for future planting; foliar Mancozeb can help protect nearby leaves.",
-                "Follow product label directions carefully."
-            ]
-        }
-    },
-
-    "Cotton": {
-        "Healthy Leaf": {
-            "reason": "The leaf is healthy green with smooth edges and few blemishes.",
-            "cause": "Balanced watering, good sunshine, and low pest/disease pressure.",
-            "natural_solutions": [
-                "Install yellow sticky traps to monitor whiteflies and aphids naturally.",
-                "Encourage beneficial insects like ladybugs in the field.",
-                "Maintain proper soil moisture without waterlogging."
-            ],
-            "scientific_solutions": [
-                "No chemical spray is currently required.",
-                "Follow your standard balanced NPK and micronutrient schedule."
-            ]
-        },
-        "Leaf Spot / Bacterial Blight": {
-            "reason": "Dark brown or angular spots detected on the leaf.",
-            "cause": "Fungal leaf spot (Alternaria/Cercospora) or bacterial blight during warm, rainy periods.",
-            "natural_solutions": [
-                "Pick and destroy severely spotted lower leaves.",
-                "Spray neem oil (5 ml/L water + mild soap) every 7–10 days.",
-                "Avoid working in the field when leaves are wet to stop spreading disease."
-            ],
-            "scientific_solutions": [
-                "For fungal leaf spot, Copper Oxychloride or Mancozeb is commonly used.",
-                "For bacterial blight, a combination of Copper Oxychloride with an agricultural bactericide may be advised by local agri-officers."
-            ]
-        },
-        "Yellowing / Magnesium Deficiency or Pest Stress": {
-            "reason": "High yellowing observed across the leaf.",
-            "cause": "Nutrient deficiency (Nitrogen/Magnesium), waterlogging, or sucking pests like whiteflies/jassids.",
-            "natural_solutions": [
-                "Check the underside of leaves for whiteflies, aphids, or mites; wash off mild infestations with neem oil + soap spray.",
-                "Apply Epsom salt solution (1 tsp per liter of water) if yellowing happens between green veins.",
-                "Ensure proper drainage after heavy rain."
-            ],
-            "scientific_solutions": [
-                "Apply a Magnesium Sulfate or balanced micronutrient foliar spray.",
-                "If sucking pests are confirmed, use a recommended selective insecticide as advised by an agri-clinic."
-            ]
-        },
-        "Powdery / Grey Mildew": {
-            "reason": "White or pale gray powdery areas found on the leaf.",
-            "cause": "Fungal Grey Mildew (Ramularia) common in cool, humid weather.",
-            "natural_solutions": [
-                "Prune dense lower foliage to increase airflow.",
-                "Spray baking soda solution (1 tbsp/L water + mild soap) or diluted neem oil.",
-                "Avoid excess Nitrogen fertilizer."
-            ],
-            "scientific_solutions": [
-                "Apply Wettable Sulfur or Carbendazim/Kresoxim-methyl as per label instructions.",
-                "Avoid sulfur sprays in hot midday sun."
-            ]
-        }
-    },
-
-    "Chilli (Pepper)": {
-        "Healthy Leaf": {
-            "reason": "The leaf is dark green and glossy with minimal spots.",
-            "cause": "Good sunlight, proper watering, and balanced soil nutrients.",
-            "natural_solutions": [
-                "Water evenly at the base and avoid wetting the leaves late in the evening.",
-                "Apply compost or neem cake to the soil for healthy roots.",
-                "Check young leaves weekly for curling or mites."
-            ],
-            "scientific_solutions": [
-                "No fungicide or pesticide treatment is needed.",
-                "Continue balanced NPK fertilization with adequate Calcium."
-            ]
-        },
-        "Leaf Spot / Anthracnose": {
-            "reason": "Brown or dark circular spots detected on the leaf.",
-            "cause": "Fungal infection (Cercospora or Colletotrichum) spreading during warm, wet weather.",
-            "natural_solutions": [
-                "Remove and destroy spotted leaves and fallen fruit.",
-                "Spray neem oil (5 ml/L water + mild soap) every 7 days.",
-                "Use mulch around the base to stop muddy water splashing onto leaves."
-            ],
-            "scientific_solutions": [
-                "Apply Copper Oxychloride, Mancozeb, or Azoxystrobin as per label directions.",
-                "Ensure good coverage on both upper and lower leaf surfaces."
-            ]
-        },
-        "Yellowing / Viral or Nutrient Stress": {
-            "reason": "Significant yellowing across the leaf.",
-            "cause": "Overwatering, Nitrogen/Iron deficiency, or leaf curl/mosaic virus spread by whiteflies/thrips.",
-            "natural_solutions": [
-                "Reduce watering if soil stays constantly soggy.",
-                "Apply vermicompost or liquid seaweed/compost tea around the base.",
-                "Spray neem oil + mild soap under the leaves to repel whiteflies and thrips.",
-                "Hang yellow and blue sticky traps near the plants."
-            ],
-            "scientific_solutions": [
-                "Apply a chelated micronutrient foliar spray (Iron, Zinc, Magnesium) if caused by deficiency.",
-                "If leaves are curled and mottled (virus), remove severely affected plants and control insect vectors as advised by a local agri-officer."
-            ]
-        },
-        "Powdery Mildew": {
-            "reason": "White powdery coating detected on the leaf.",
-            "cause": "Fungal infection encouraged by warm, dry days and humid nights.",
-            "natural_solutions": [
-                "Space plants for good ventilation and sunlight.",
-                "Spray 1 tbsp baking soda + ½ tsp mild soap in 1 liter of water in the early morning.",
-                "Use diluted neem oil spray weekly."
-            ],
-            "scientific_solutions": [
-                "Apply Wettable Sulfur (80% WP) or systemic fungicides like Hexaconazole/Dinocap per product label.",
-                "Avoid spraying sulfur during peak afternoon heat."
-            ]
-        }
-    },
-
-    "Onion": {
-        "Healthy Leaf": {
-            "reason": "The onion leaf blades are uniformly green and upright.",
-            "cause": "Well-drained soil, balanced watering, and good sunlight.",
-            "natural_solutions": [
-                "Water consistently without leaving standing water around bulbs.",
-                "Keep beds completely free of weeds.",
-                "Apply well-rotted compost during soil preparation."
-            ],
-            "scientific_solutions": [
-                "No fungicide or insecticide is needed.",
-                "Continue balanced NPK fertilization with Sulfur for good bulb formation."
-            ]
-        },
-        "Purple Blotch / Leaf Blight": {
-            "reason": "Brown, tan, or purplish-brown patches detected on the leaf.",
-            "cause": "Fungal infection (Alternaria porri) favored by high humidity, rain, and thrips damage.",
-            "natural_solutions": [
-                "Remove and destroy badly blighted leaf tips.",
-                "Avoid overhead watering in the evening.",
-                "Spray diluted neem oil + mild soap to reduce both fungal spread and thrips."
-            ],
-            "scientific_solutions": [
-                "Apply Mancozeb, Chlorothalonil, or Azoxystrobin mixed with a sticker/spreader (since onion leaves are waxy).",
-                "Follow label dosage and waiting periods strictly before harvest."
-            ]
-        },
-        "Yellowing / Tip Burn & Stress": {
-            "reason": "Substantial yellowing detected along the onion leaves.",
-            "cause": "Nitrogen/Sulfur deficiency, overwatering, root rot, or heavy thrips feeding.",
-            "natural_solutions": [
-                "Improve soil drainage and reduce watering frequency if soil is soggy.",
-                "Top-dress lightly with vermicompost or wood ash.",
-                "Check between tight inner leaves for tiny pale thrips; spray neem oil + soap if found."
-            ],
-            "scientific_solutions": [
-                "Apply Nitrogen or Sulfur fertilizer if deficiency is suspected.",
-                "If thrips are heavy, consult a local agri-clinic for a recommended targeted spray."
-            ]
-        },
-        "Downy Mildew": {
-            "reason": "Pale white or grayish fuzzy patches detected on the leaf.",
-            "cause": "Fungal/oomycete mildew favored by cool, damp mornings.",
-            "natural_solutions": [
-                "Ensure wide row spacing and good morning sun exposure.",
-                "Remove severely affected leaves early to limit spore spread.",
-                "Spray dilute baking soda or neem oil solution in the morning."
-            ],
-            "scientific_solutions": [
-                "Apply a protective fungicide such as Mancozeb or Metalaxyl + Mancozeb with a sticker/spreader as directed on the label."
-            ]
-        }
-    },
-
-    "Mango": {
-        "Healthy Leaf": {
-            "reason": "The mango leaf is deep green and intact with very few spots.",
-            "cause": "Good orchard hygiene, sunlight, and proper tree nutrition.",
-            "natural_solutions": [
-                "Prune dead or crossing inner branches after harvest to let sunlight inside the canopy.",
-                "Apply organic compost or farmyard manure around the drip line annually.",
-                "Clear fallen leaves under the tree to prevent fungal carryover."
-            ],
-            "scientific_solutions": [
-                "No chemical spray is currently required.",
-                "Follow annual NPK and micronutrient soil application as per tree age."
-            ]
-        },
-        "Anthracnose / Leaf Spot": {
-            "reason": "Dark brown or black dead spots detected on the leaf.",
-            "cause": "Fungal infection (Colletotrichum) thriving in warm, rainy, and humid weather.",
-            "natural_solutions": [
-                "Prune out diseased twigs and remove fallen infected leaves beneath the tree.",
-                "Improve airflow inside the canopy through light pruning.",
-                "Spray diluted neem oil (5 ml/L water + mild soap) on new flushes during humid weather."
-            ],
-            "scientific_solutions": [
-                "Apply Copper Oxychloride, Carbendazim, or Azoxystrobin as recommended on the label, especially on new leaf flushes and before flowering.",
-                "Follow local agricultural extension advisories for timing."
-            ]
-        },
-        "Yellowing / Nutrient Deficiency": {
-            "reason": "Widespread yellowing observed on the mango leaf.",
-            "cause": "Iron, Zinc, or Nitrogen deficiency, root waterlogging, or aging leaves.",
-            "natural_solutions": [
-                "Apply well-rotted compost or cow dung manure around the tree's drip line (not touching the trunk).",
-                "Ensure rainwater does not pool around the trunk.",
-                "Mulch with dry leaves to keep soil healthy and moist."
-            ],
-            "scientific_solutions": [
-                "Apply a foliar spray of Zinc Sulfate + Iron Sulfate (or chelated micronutrients) on young growing leaves.",
-                "Do a soil test if yellowing continues across the entire tree."
-            ]
-        },
-        "Powdery Mildew": {
-            "reason": "White powdery coating found on the leaf surface.",
-            "cause": "Fungal infection common during cool nights, morning dew, and flowering season.",
-            "natural_solutions": [
-                "Prune crowded branches for better sunlight and airflow.",
-                "Spray baking soda solution (1 tbsp/L water + mild soap) on young reachable branches.",
-                "Use dilute neem oil spray in the evening (avoid spraying open flowers heavily if bees are active)."
-            ],
-            "scientific_solutions": [
-                "Apply Wettable Sulfur (80% WP) or systemic fungicides like Hexaconazole/Dinocap as per label recommendations.",
-                "Spray early in the morning or late evening to avoid scorching leaves and flowers."
-            ]
-        }
-    },
-
-    "Banana": {
-        "Healthy Leaf": {
-            "reason": "The banana leaf is broad, lush green, and largely free of spots.",
-            "cause": "Good moisture, rich organic matter, and healthy drainage.",
-            "natural_solutions": [
-                "Keep a thick mulch layer of dry banana leaves around the mat to retain moisture.",
-                "Water deeply and regularly without creating standing puddles.",
-                "Remove only completely dried older leaves."
-            ],
-            "scientific_solutions": [
-                "No fungicide treatment is needed.",
-                "Maintain regular NPK fertilization (especially Potassium for strong bunches)."
-            ]
-        },
-        "Sigatoka Leaf Spot": {
-            "reason": "Brown streaks or oval dark spots detected on the leaf.",
-            "cause": "Fungal infection (Black/Yellow Sigatoka) favored by high humidity, rain, and poor drainage.",
-            "natural_solutions": [
-                "Cut off and remove severely spotted leaves to reduce spore load.",
-                "Ensure proper plant spacing and clear weeds around the base.",
-                "Improve field drainage so excess rainwater leaves quickly."
-            ],
-            "scientific_solutions": [
-                "Apply a protective fungicide like Mancozeb or Chlorothalonil, or a systemic fungicide such as Propiconazole as directed on the label.",
+                "Spray a protective fungicide such as Mancozeb or Copper Oxychloride as per label directions.",
+                "For severe fungal spread, systemic fungicides (e.g., Azoxystrobin or Propiconazole) may be used as advised by an agri-officer.",
                 "Rotate fungicide groups across sprays to prevent resistance."
+            ] + sci_extra
+        },
+        yellow_name: {
+            "reason": "A high percentage of yellow discoloration was detected across the leaf.",
+            "cause": yellow_cause,
+            "natural_solutions": [
+                "Check soil drainage and let the top layer dry out before watering again.",
+                "Top-dress with well-rotted cow dung manure, vermicompost, or organic compost.",
+                "Spray diluted Epsom salt (1 tsp in 1L water) if yellowing appears between green veins.",
+                "Check the underside of leaves for whiteflies, aphids, or mites; use neem oil + soap spray if found."
+            ],
+            "scientific_solutions": [
+                "Apply a balanced water-soluble NPK fertilizer (e.g., 19:19:19) or Nitrogen (Urea) if deficient.",
+                "Use a chelated micronutrient foliar spray (Iron, Zinc, Magnesium) if yellowing persists.",
+                "If yellowing comes with leaf curling or stunting, consult a local agricultural clinic to rule out viral infection."
             ]
         },
-        "Yellowing / Water or Nutrient Stress": {
-            "reason": "Large yellow areas detected across the banana leaf.",
-            "cause": "Potassium/Nitrogen deficiency, poor drainage, or early Fusarium wilt.",
+        white_name: {
+            "reason": "Noticeable white, pale, or powdery patches were detected on the leaf.",
+            "cause": white_cause,
             "natural_solutions": [
-                "Clear drainage channels so water never stagnates around the pseudostem.",
-                "Apply organic compost, well-rotted manure, or wood ash (for Potassium).",
-                "Check if yellowing starts on oldest leaves and if the stem is splitting (possible wilt)."
+                "Prune crowded foliage or space plants better to increase sunlight and airflow.",
+                "Spray baking soda solution (1 tbsp baking soda + ½ tsp mild soap in 1L water) early in the morning.",
+                "Apply diluted neem oil spray once a week in the evening."
             ],
             "scientific_solutions": [
-                "Apply Potassium (Muriate of Potash) and Nitrogen fertilizer in split doses.",
-                "If leaves collapse like a skirt around the stem (Panama/Fusarium wilt), remove the affected plant and consult an agricultural officer—chemical sprays cannot cure wilt."
-            ]
-        },
-        "Pale / Fungal Coating or Pest Stress": {
-            "reason": "Whitish or pale dusty patches detected on the leaf.",
-            "cause": "Mealybugs, mites, or mild surface fungal growth in humid conditions.",
-            "natural_solutions": [
-                "Wash off white powdery pest clusters using a gentle water jet followed by neem oil + mild soap spray.",
-                "Prune overcrowded suckers to improve airflow.",
-                "Keep the mat clean of weeds."
-            ],
-            "scientific_solutions": [
-                "If white mealybugs/scale are confirmed, consult a local agri-clinic for a recommended targeted spray.",
-                "For fungal surface growth, use a broad-spectrum copper fungicide as per label instructions."
-            ]
-        }
-    },
-
-    "General / Other Crop": {
-        "Healthy Leaf": {
-            "reason": "Most of the leaf area is healthy green.",
-            "cause": "Normal growth conditions.",
-            "natural_solutions": [
-                "Continue routine watering at the root zone.",
-                "Add organic compost every few weeks to support strong roots.",
-                "Keep the area around the plant free of weeds."
-            ],
-            "scientific_solutions": [
-                "No chemical treatment is required at this stage.",
-                "Maintain balanced soil nutrition with NPK fertilizer only as needed."
-            ]
-        },
-        "Leaf Spot / Rot": {
-            "reason": "Noticeable brown or dark damaged areas on the leaf.",
-            "cause": "Fungal or bacterial leaf spot, or sunburn.",
-            "natural_solutions": [
-                "Prune away heavily damaged leaves using clean scissors.",
-                "Water at the soil level instead of wetting the foliage.",
-                "Spray diluted neem oil (5 ml per liter of water + mild soap) every 7–10 days."
-            ],
-            "scientific_solutions": [
-                "Apply a broad-spectrum fungicide like Copper Oxychloride or Mancozeb following label directions.",
-                "If the spots look water-soaked (bacterial), consult a local agricultural officer before spraying."
-            ]
-        },
-        "Yellowing / Early Blight": {
-            "reason": "Large yellow patches detected on the leaf.",
-            "cause": "Overwatering or nutrient (Nitrogen) deficiency.",
-            "natural_solutions": [
-                "Reduce watering frequency and make sure pots or soil drain well.",
-                "Feed the plant with vermicompost or well-rotted manure.",
-                "Remove old yellow leaves at the bottom of the plant."
-            ],
-            "scientific_solutions": [
-                "Apply a balanced water-soluble NPK fertilizer or a micronutrient foliar spray.",
-                "Check for sucking pests (aphids, mites, whiteflies) on the underside of leaves before choosing any spray."
-            ]
-        },
-        "Powdery Mildew": {
-            "reason": "White or gray powdery patches found.",
-            "cause": "High humidity and poor air circulation.",
-            "natural_solutions": [
-                "Space plants farther apart and prune thick foliage for airflow.",
-                "Spray baking soda + mild soap solution (1 tbsp per liter of water).",
-                "Use a dilute neem oil spray in the evening."
-            ],
-            "scientific_solutions": [
-                "Use a Wettable Sulfur spray according to the product label.",
-                "For severe spread, use a systemic fungicide recommended for your specific crop."
+                "Apply Wettable Sulfur (80% WP) according to the manufacturer's label dosage.",
+                "For stubborn infections, systemic fungicides like Hexaconazole or Carbendazim are commonly recommended.",
+                "Avoid spraying sulfur during peak afternoon heat to prevent leaf burn."
             ]
         }
     }
-}
+
+
+CROP_DISEASES = {
+    # --- Vegetables (1–15) ---
+    "Tomato": _build_entry(
+        "Early Blight / Leaf Spot", "Fungal infection (Alternaria), spread by wet leaves and warm weather.",
+        "Yellowing / Chlorosis", "Nitrogen/magnesium deficiency, overwatering, or early viral/root stress.",
+        "Powdery Mildew", "Fungal spores thriving in humid, crowded conditions."
+    ),
+    "Potato": _build_entry(
+        "Late / Early Blight", "Fungal/oomycete blight caused by cool, wet, and humid conditions.",
+        "Yellowing / Nutrient Stress", "Poor drainage, Nitrogen/Magnesium deficiency, or aging leaves.",
+        "Powdery Mildew", "Dry days with cool, humid nights.",
+        extra_sci="During active late blight, Metalaxyl + Mancozeb is widely used."
+    ),
+    "Chilli (Pepper)": _build_entry(
+        "Leaf Spot / Anthracnose", "Fungal infection (Cercospora or Colletotrichum) in warm, wet weather.",
+        "Yellowing / Leaf Curl Stress", "Overwatering, micronutrient shortage, or virus spread by whiteflies/thrips.",
+        "Powdery Mildew", "Fungal infection common in warm days and humid nights."
+    ),
+    "Brinjal (Eggplant)": _build_entry(
+        "Phomopsis Blight / Leaf Spot", "Fungal infection causing brown circular spots with gray centers.",
+        "Yellowing / Little Leaf Stress", "Nutrient deficiency, poor drainage, or leafhopper-borne stress.",
+        "Powdery Mildew", "White fungal growth on older leaves in humid conditions."
+    ),
+    "Onion": _build_entry(
+        "Purple Blotch / Leaf Blight", "Fungal infection (Alternaria porri) favored by high humidity and thrips.",
+        "Yellowing / Tip Burn", "Overwatering, Nitrogen/Sulfur deficiency, or heavy thrips feeding.",
+        "Downy Mildew", "Oomycete mildew favored by cool, damp mornings.",
+        extra_sci="Add a sticker/spreader to sprays since onion leaves are waxy."
+    ),
+    "Garlic": _build_entry(
+        "Purple Blotch / Rust", "Fungal infection thriving in wet, humid conditions.",
+        "Yellowing / Bulb Stress", "Waterlogging, Nitrogen deficiency, or root rot.",
+        "Downy Mildew", "Pale dusty fungal growth during cool, wet weather."
+    ),
+    "Cabbage": _build_entry(
+        "Black Rot / Leaf Spot", "Bacterial/fungal infection causing brown V-shaped or circular lesions.",
+        "Yellowing / Clubroot or Stress", "Nutrient deficiency, poor drainage, or root disease.",
+        "Downy Mildew", "Whitish fuzzy growth on leaves in cool, moist conditions."
+    ),
+    "Cauliflower": _build_entry(
+        "Alternaria Leaf Spot / Black Rot", "Fungal or bacterial infection favored by rain and overhead watering.",
+        "Yellowing / Boron or N Deficiency", "Poor soil nutrition or waterlogged roots.",
+        "Downy Mildew", "Fungal growth under cool, humid mornings."
+    ),
+    "Carrot": _build_entry(
+        "Alternaria Leaf Blight", "Fungal blight turning older leaf edges dark brown.",
+        "Yellowing / Root Stress", "Overwatering, compacted soil, or Aster yellows.",
+        "Powdery Mildew", "White dusty coating in warm, dry days with humid nights."
+    ),
+    "Radish": _build_entry(
+        "Leaf Spot / Black Leaf", "Fungal spot spreading in damp foliage.",
+        "Yellowing / Nutrient Stress", "Crowded roots, Nitrogen shortage, or overwatering.",
+        "White Rust / Powdery Mildew", "White blister-like pustules or powdery coating in cool humidity."
+    ),
+    "Okra (Ladyfinger)": _build_entry(
+        "Cercospora Leaf Spot", "Fungal spots turning leaves brown and prematurely dropping them.",
+        "Yellowing / Yellow Vein Mosaic", "Viral stress spread by whiteflies or nutrient shortage.",
+        "Powdery Mildew", "Fungal powdery patches in humid weather."
+    ),
+    "Cucumber": _build_entry(
+        "Angular Leaf Spot / Anthracnose", "Bacterial or fungal lesions causing dry brown patches.",
+        "Yellowing / Mosaic or N Deficiency", "Sucking pests, overwatering, or viral infection.",
+        "Powdery Mildew", "Very common white dusty coating on cucumber leaves."
+    ),
+    "Pumpkin": _build_entry(
+        "Anthracnose / Leaf Blight", "Fungal infection causing tan to dark brown patches.",
+        "Yellowing / Nutrient or Water Stress", "Poor drainage or low Nitrogen/Potassium.",
+        "Powdery Mildew", "White powdery fungus spreading fast in humid weather."
+    ),
+    "Bitter Gourd": _build_entry(
+        "Cercospora Leaf Spot", "Fungal infection creating brown spots on foliage.",
+        "Yellowing / Mosaic Virus Stress", "Whitefly/aphid attack or root waterlogging.",
+        "Powdery / Downy Mildew", "Pale dusty fungal patches on upper or lower leaf surfaces."
+    ),
+    "Bottle Gourd": _build_entry(
+        "Anthracnose / Leaf Spot", "Fungal disease thriving in warm, rainy weather.",
+        "Yellowing / Water or Pest Stress", "Overwatering or sucking insect infestation.",
+        "Powdery Mildew", "White coating on leaves reducing photosynthesis."
+    ),
+
+    # --- Grains, Pulses & Oilseeds (16–30) ---
+    "Rice (Paddy)": _build_entry(
+        "Rice Blast / Brown Spot", "Fungal infection (Magnaporthe/Bipolaris), high humidity and excess Urea.",
+        "Yellowing / N or Zinc Deficiency", "Low Nitrogen/Zinc, stagnant water, or Tungro virus.",
+        "Sheath / Fungal Coating", "Dense planting and high humidity promoting surface fungi.",
+        extra_sci="For Rice Blast, Tricyclazole is commonly recommended by agri-officers."
+    ),
+    "Wheat": _build_entry(
+        "Leaf Rust / Brown Blight", "Fungal rust or blight favored by cool mornings and dew.",
+        "Yellowing / Stripe Rust or N Stress", "Nitrogen/Sulfur deficiency, waterlogging, or yellow rust.",
+        "Powdery Mildew", "Dense crops with cool, humid weather."
+    ),
+    "Maize (Corn)": _build_entry(
+        "Leaf Blight / Brown Spot", "Fungal blight spreading in warm, humid weather.",
+        "Yellowing / Nitrogen Deficiency", "Low Nitrogen (V-shaped yellowing) or poor drainage.",
+        "Downy / Powdery Mildew", "Whitish streaks or powdery patches from morning dew."
+    ),
+    "Cotton": _build_entry(
+        "Leaf Spot / Bacterial Blight", "Fungal or bacterial spots in warm, rainy periods.",
+        "Yellowing / Mg Deficiency or Pests", "Magnesium/N shortage, waterlogging, or whiteflies/jassids.",
+        "Grey / Powdery Mildew", "Fungal Ramularia mildew in cool, humid weather."
+    ),
+    "Sugarcane": _build_entry(
+        "Red Rot / Brown Leaf Spot", "Fungal infection causing reddish-brown lesions on leaves.",
+        "Yellowing / Iron Chlorosis", "Iron/Nitrogen deficiency or poor soil drainage.",
+        "Downy Mildew", "Pale white stripes or dusty growth in humid weather."
+    ),
+    "Soybean": _build_entry(
+        "Leaf Spot / Soybean Rust", "Fungal rust or brown spot spreading in warm humidity.",
+        "Yellowing / Mosaic or Fe Deficiency", "Iron deficiency or yellow mosaic virus spread by whiteflies.",
+        "Powdery Mildew", "White dusty fungal growth on older leaves."
+    ),
+    "Groundnut (Peanut)": _build_entry(
+        "Tikka Leaf Spot / Rust", "Fungal Cercospora spots causing premature leaf drop.",
+        "Yellowing / Iron or N Deficiency", "Alkaline soil Iron shortage or root rot.",
+        "Pale Fungal Coating", "High humidity and dense foliage stress."
+    ),
+    "Sunflower": _build_entry(
+        "Alternaria Leaf Blight / Rust", "Fungal infection creating dark brown concentric spots.",
+        "Yellowing / Nutrient Stress", "Nitrogen shortage or waterlogged roots.",
+        "Powdery / Downy Mildew", "White dusty patches on upper or lower leaf surfaces."
+    ),
+    "Mustard": _build_entry(
+        "Alternaria Blight", "Fungal black/brown spots on leaves and pods.",
+        "Yellowing / Nutrient or Water Stress", "Sulfur/Nitrogen shortage or poor drainage.",
+        "White Rust / Powdery Mildew", "White chalky pustules or powdery coating in cool humidity."
+    ),
+    "Chickpea (Chana)": _build_entry(
+        "Ascochyta Blight / Leaf Spot", "Fungal brown lesions spreading during cool, wet weather.",
+        "Yellowing / Fusarium Wilt Stress", "Root rot, poor drainage, or soil-borne wilt.",
+        "Powdery Mildew", "White powdery patches in late-season humidity."
+    ),
+    "Pigeon Pea (Tur/Arhar)": _build_entry(
+        "Leaf Spot / Blight", "Fungal brown spots spreading during rainy periods.",
+        "Yellowing / Sterility Mosaic or Wilt", "Mite-transmitted mosaic or waterlogged roots.",
+        "Powdery Mildew", "White fungal dust on leaves in cool nights."
+    ),
+    "Green Gram (Moong)": _build_entry(
+        "Cercospora Leaf Spot", "Fungal infection producing brown-gray leaf spots.",
+        "Yellowing / Yellow Mosaic Virus", "Viral disease spread by whiteflies.",
+        "Powdery Mildew", "White dusty coating in cool, humid evenings."
+    ),
+    "Black Gram (Urad)": _build_entry(
+        "Leaf Spot / Web Blight", "Fungal infection favored by continuous rain.",
+        "Yellowing / Yellow Mosaic Virus", "Whitefly-spread virus or nutrient stress.",
+        "Powdery Mildew", "White fungal patches reducing yield."
+    ),
+    "Sorghum (Jowar)": _build_entry(
+        "Leaf Blight / Anthracnose", "Fungal reddish-brown lesions during warm, wet weather.",
+        "Yellowing / Iron or N Deficiency", "Nutrient deficiency or waterlogging.",
+        "Downy Mildew", "White dusty fungal growth on young leaves."
+    ),
+    "Pearl Millet (Bajra)": _build_entry(
+        "Leaf Spot / Rust", "Fungal brown/rust pustules on leaves.",
+        "Yellowing / Nutrient Stress", "Low Nitrogen or root stress.",
+        "Downy Mildew (Green Ear)", "Whitish downy fungal growth under leaves in high humidity."
+    ),
+
+    # --- Fruits (31–44) ---
+    "Mango": _build_entry(
+        "Anthracnose / Leaf Spot", "Fungal infection (Colletotrichum) thriving in warm, rainy weather.",
+        "Yellowing / Nutrient Deficiency", "Iron, Zinc, or Nitrogen deficiency, or waterlogging.",
+        "Powdery Mildew", "Fungal infection common during cool nights and flowering."
+    ),
+    "Banana": _build_entry(
+        "Sigatoka Leaf Spot", "Fungal streaks/oval spots favored by high humidity and rain.",
+        "Yellowing / K Deficiency or Wilt", "Potassium shortage, poor drainage, or Fusarium wilt.",
+        "Pale Coating / Pest Stress", "Mealybugs, mites, or mild surface fungal growth."
+    ),
+    "Apple": _build_entry(
+        "Apple Scab / Leaf Spot", "Fungal infection causing dark olive-brown velvety spots.",
+        "Yellowing / Iron Chlorosis or Stress", "Overwatering, Iron deficiency, or early leaf drop.",
+        "Powdery Mildew", "White powdery fungus on young shoots and leaves."
+    ),
+    "Grapes": _build_entry(
+        "Anthracnose / Black Rot", "Fungal dark brown spots spreading in damp vineyards.",
+        "Yellowing / Magnesium or Fe Shortage", "Poor drainage or micronutrient deficiency.",
+        "Powdery / Downy Mildew", "White powdery coating on upper or fuzzy growth on lower leaf."
+    ),
+    "Citrus (Orange/Lemon)": _build_entry(
+        "Citrus Canker / Leaf Spot", "Bacterial or fungal brown raised lesions with halos.",
+        "Yellowing / Greening or Fe Shortage", "Iron/Zinc deficiency or citrus greening stress.",
+        "Powdery Mildew", "White fungal dust on young tender shoots."
+    ),
+    "Papaya": _build_entry(
+        "Anthracnose / Leaf Spot", "Fungal spots turning leaves brown and dry.",
+        "Yellowing / Ring Spot or Water Stress", "Root rot from overwatering or aphid-spread virus.",
+        "Powdery Mildew", "White powdery patches on lower/upper leaves."
+    ),
+    "Guava": _build_entry(
+        "Anthracnose / Algal Leaf Spot", "Fungal or algal brown/rusty patches in humid weather.",
+        "Yellowing / Wilt or Zinc Deficiency", "Poor drainage, Zinc deficiency, or root stress.",
+        "Pale Surface Coating", "Sooty/powdery surface fungi or sucking pest buildup."
+    ),
+    "Pomegranate": _build_entry(
+        "Bacterial Blight / Leaf Spot", "Dark brown/black oily spots on leaves and fruits.",
+        "Yellowing / Nutrient or Water Stress", "Irregular watering or Iron/Zinc shortage.",
+        "Powdery Mildew", "White dusty growth on young leaves and buds."
+    ),
+    "Watermelon": _build_entry(
+        "Anthracnose / Gummy Stem Blight", "Fungal brown lesions spreading rapidly in warm rain.",
+        "Yellowing / Overwatering or Virus", "Soggy soil, Nitrogen shortage, or whitefly stress.",
+        "Powdery Mildew", "White powdery fungus covering mature leaves."
+    ),
+    "Strawberry": _build_entry(
+        "Leaf Spot / Leaf Scorch", "Fungal purple-brown spots drying out leaf edges.",
+        "Yellowing / Iron Chlorosis", "Alkaline soil Iron shortage or soggy roots.",
+        "Powdery Mildew", "White powdery coating curling leaf edges upward."
+    ),
+    "Coconut": _build_entry(
+        "Leaf Blight / Grey Leaf Spot", "Fungal infection drying leaf tips into brown patches.",
+        "Yellowing / Root Wilt or Mg Shortage", "Magnesium/Potassium deficiency or root wilt.",
+        "White Scale / Fungal Coating", "Scale insects or whitefly clusters on leaf undersides."
+    ),
+    "Pineapple": _build_entry(
+        "Black Rot / Leaf Spot", "Fungal infection entering through leaf wounds in wet weather.",
+        "Yellowing / Mealybug Wilt or Stress", "Mealybug feeding or waterlogged roots.",
+        "White Mealybug Coating", "Waxy white clusters at leaf bases."
+    ),
+    "Sapota (Chikoo)": _build_entry(
+        "Leaf Spot / Blight", "Fungal brown spots common in monsoon humidity.",
+        "Yellowing / Nutrient Stress", "Poor drainage or Nitrogen/Iron deficiency.",
+        "Powdery / Sooty Coating", "Surface fungus linked to humidity or sucking pests."
+    ),
+    "Custard Apple": _build_entry(
+        "Anthracnose / Leaf Spot", "Fungal dark brown patches during warm, wet weather.",
+        "Yellowing / Water or Nutrient Stress", "Overwatering or low organic matter.",
+        "White Mealybug / Mildew", "Powdery white pest clusters or mild mildew."
+    ),
+
+    # --- Cash, Plantation & Garden Plants (45–50 + General) ---
+    "Coffee": _build_entry(
+        "Coffee Leaf Rust / Brown Eye Spot", "Fungal rust or Cercospora spots in humid shade.",
+        "Yellowing / Nitrogen or Mg Shortage", "Heavy bearing stress or nutrient deficiency.",
+        "White Mealybug / Mildew", "Sap-sucking pests or surface fungal growth."
+    ),
+    "Tea": _build_entry(
+        "Blister Blight / Grey Blight", "Fungal brown/gray lesions during cloudy, wet periods.",
+        "Yellowing / Nutrient or Drainage Stress", "Waterlogging or Magnesium/Nitrogen shortage.",
+        "White Surface Coating", "High-humidity fungal or scale pest buildup."
+    ),
+    "Ginger": _build_entry(
+        "Leaf Spot / Soft Rot Stress", "Fungal brown spots with yellow halos in wet monsoon.",
+        "Yellowing / Rhizome Rot or N Stress", "Poor drainage causing root/rhizome rot.",
+        "Pale Fungal Coating", "Excess shade and high moisture stress."
+    ),
+    "Turmeric": _build_entry(
+        "Leaf Blotch / Leaf Spot", "Fungal brown blotches drying out leaves prematurely.",
+        "Yellowing / Rhizome Rot or Fe Shortage", "Waterlogging or Iron/Nitrogen deficiency.",
+        "Pale Surface Coating", "Damp, crowded canopy promoting surface fungi."
+    ),
+    "Rose": _build_entry(
+        "Black Spot / Leaf Blight", "Fungal black/brown spots causing leaf drop.",
+        "Yellowing / Overwatering or Fe Shortage", "Soggy pots, Nitrogen/Iron deficiency, or spider mites.",
+        "Powdery Mildew", "Very common white dusty coating on rose buds and leaves."
+    ),
+    "Spinach": _build_entry(
+        "Leaf Spot / Anthracnose", "Fungal tan/brown spots on tender leaves.",
+        "Yellowing / Nitrogen or Water Stress", "Overwatering or depleted soil nutrients.",
+        "Downy Mildew", "Pale yellow/white fuzzy growth on leaf undersides."
+    ),
+    "General / Other Crop": _build_entry(
+        "Leaf Spot / Rot", "Fungal or bacterial leaf spot, or sunburn damage.",
+        "Yellowing / Nutrient or Water Stress", "Overwatering, poor drainage, or Nitrogen deficiency.",
+        "Powdery Mildew", "High humidity and poor air circulation."
+    ),
+    # --- Additional 50 Plants (51–100) ---
+    "Beetroot": _build_entry(
+        "Cercospora Leaf Spot", "Fungal brown spots with reddish borders in warm, damp weather.",
+        "Yellowing / Boron or N Shortage", "Nutrient deficiency or waterlogged soil.",
+        "Powdery Mildew", "White dusty fungal growth on older leaves."
+    ),
+    "Sweet Potato": _build_entry(
+        "Leaf Spot / Alternaria Blight", "Fungal dark brown spots during rainy seasons.",
+        "Yellowing / Feathery Mottle or Stress", "Overwatering, Nitrogen shortage, or viral stress.",
+        "White Rust / Pale Coating", "Whitish blister-like spots on leaf undersides."
+    ),
+    "Turnip": _build_entry(
+        "Black Spot / Anthracnose", "Fungal lesions drying leaf edges into brown patches.",
+        "Yellowing / Nutrient Stress", "Crowded planting or low Nitrogen.",
+        "Powdery / Downy Mildew", "White powdery or fuzzy coating in cool humidity."
+    ),
+    "Broccoli": _build_entry(
+        "Alternaria Leaf Spot / Black Rot", "Fungal or bacterial spots spreading via rain splash.",
+        "Yellowing / Nutrient Deficiency", "Poor drainage or low Boron/Nitrogen.",
+        "Downy Mildew", "Pale fuzzy fungal growth in cool, moist mornings."
+    ),
+    "Green Peas": _build_entry(
+        "Ascochyta Blight / Leaf Spot", "Dark brown spots on leaves and pods in wet weather.",
+        "Yellowing / Root Rot or Wilt", "Soggy soil or soil-borne fungal wilt.",
+        "Powdery Mildew", "Very common white dusty coating on pea foliage."
+    ),
+    "French Beans": _build_entry(
+        "Angular Leaf Spot / Rust", "Fungal brown or rust-colored spots in humid conditions.",
+        "Yellowing / Mosaic Virus Stress", "Aphid/whitefly virus or waterlogging.",
+        "Powdery Mildew", "White powdery coating reducing pod yield."
+    ),
+    "Cluster Bean (Guar)": _build_entry(
+        "Alternaria Leaf Spot / Blight", "Fungal dark brown lesions in monsoon humidity.",
+        "Yellowing / Bacterial Blight Stress", "Poor drainage or nutrient shortage.",
+        "Powdery Mildew", "White fungal dust covering leaves."
+    ),
+    "Cowpea (Lobia)": _build_entry(
+        "Cercospora Leaf Spot", "Fungal brown circular spots causing leaf drop.",
+        "Yellowing / Mosaic Virus", "Viral stress spread by aphids or whiteflies.",
+        "Powdery Mildew", "White dusty fungal growth in cool nights."
+    ),
+    "Coriander (Dhania)": _build_entry(
+        "Stem Gall / Leaf Blight", "Fungal brown blighting favored by cool, damp soil.",
+        "Yellowing / Root Stress", "Overwatering or depleted soil nutrients.",
+        "Powdery Mildew", "White powdery coating on tender leaves and stems."
+    ),
+    "Fenugreek (Methi)": _build_entry(
+        "Cercospora Leaf Spot", "Fungal tan/brown spots on leaves.",
+        "Yellowing / Root Rot Stress", "Excessive watering or poor drainage.",
+        "Powdery Mildew", "White fungal dust common in humid weather."
+    ),
+    "Mint (Pudina)": _build_entry(
+        "Mint Rust / Leaf Spot", "Fungal reddish-brown spots under leaves.",
+        "Yellowing / Waterlogging", "Soggy soil or low sunlight.",
+        "Powdery Mildew", "White dusty coating in crowded, shady beds."
+    ),
+    "Curry Leaf": _build_entry(
+        "Leaf Spot / Dieback", "Fungal brown spots drying leaf tips.",
+        "Yellowing / Iron or N Deficiency", "Alkaline soil, poor drainage, or scale pests.",
+        "White Scale / Sooty Coating", "Pale scale clusters or mildew in humid shade."
+    ),
+    "Drumstick (Moringa)": _build_entry(
+        "Cercospora Leaf Spot", "Fungal brown spots causing yellowing and leaf drop.",
+        "Yellowing / Waterlogging", "Excessive soil moisture around roots.",
+        "Powdery Mildew", "White dusty patches in cool, damp weather."
+    ),
+    "Ridge Gourd (Turai)": _build_entry(
+        "Anthracnose / Leaf Spot", "Fungal brown patches during rainy season.",
+        "Yellowing / Mosaic or Nutrient Stress", "Sucking pests or low Nitrogen.",
+        "Powdery / Downy Mildew", "White dusty or pale fuzzy leaf coating."
+    ),
+    "Snake Gourd": _build_entry(
+        "Leaf Spot / Blight", "Fungal brown lesions spreading in high humidity.",
+        "Yellowing / Water or Pest Stress", "Poor drainage or whitefly attack.",
+        "Powdery Mildew", "White fungal powder on upper leaf surfaces."
+    ),
+    "Ash Gourd": _build_entry(
+        "Anthracnose / Leaf Spot", "Fungal tan-brown spots on leaves.",
+        "Yellowing / Nutrient Deficiency", "Overwatering or low organic matter.",
+        "Powdery / Downy Mildew", "White powdery fungus spreading in humid weather."
+    ),
+    "Muskmelon": _build_entry(
+        "Alternaria Leaf Blight", "Fungal brown concentric spots on older leaves.",
+        "Yellowing / Water or Viral Stress", "Soggy roots or aphid-spread mosaic.",
+        "Powdery Mildew", "White dusty fungal growth on leaves."
+    ),
+    "Capsicum (Bell Pepper)": _build_entry(
+        "Cercospora Leaf Spot", "Fungal brown spots with pale centers.",
+        "Yellowing / Leaf Curl or Mg Shortage", "Thrips/whitefly stress or Magnesium deficiency.",
+        "Powdery Mildew", "White powdery patches in humid greenhouses/fields."
+    ),
+    "Lettuce": _build_entry(
+        "Septoria Leaf Spot / Tip Burn", "Fungal brown spots or dry burned leaf margins.",
+        "Yellowing / Water or N Stress", "Overwatering or low Nitrogen.",
+        "Downy Mildew", "White fuzzy growth on leaf undersides in cool humidity."
+    ),
+    "Celery": _build_entry(
+        "Early / Late Blight", "Fungal brown lesions spreading across stalks and leaves.",
+        "Yellowing / Nutrient Deficiency", "Low Nitrogen/Magnesium or water stress.",
+        "Powdery Mildew", "White dusty coating in crowded beds."
+    ),
+    "Pomegranate (Wild/Dwarf)": _build_entry(
+        "Leaf Spot / Blight", "Fungal brown spots in monsoon humidity.",
+        "Yellowing / Iron Shortage", "Poor drainage or micronutrient deficiency.",
+        "Powdery Mildew", "White fungal dust on young shoots."
+    ),
+    "Jackfruit": _build_entry(
+        "Leaf Spot / Dieback", "Fungal dark brown blotches during wet weather.",
+        "Yellowing / Drainage Stress", "Waterlogging around roots.",
+        "Pale Fungal / Mealybug Coating", "Surface fungus or white mealybug clusters."
+    ),
+    "Litchi": _build_entry(
+        "Leaf Spot / Blight", "Fungal brown lesions on mature leaves.",
+        "Yellowing / Micronutrient Shortage", "Zinc/Iron deficiency or drought stress.",
+        "White Erineum / Mildew", "Pale fuzzy patches caused by mites or fungi."
+    ),
+    "Amla (Indian Gooseberry)": _build_entry(
+        "Rust / Leaf Spot", "Fungal dark brown/rust pustules on leaflets.",
+        "Yellowing / Nutrient Stress", "Low organic matter or poor drainage.",
+        "Powdery Mildew", "White powdery coating on new flushes."
+    ),
+    "Fig (Anjeer)": _build_entry(
+        "Fig Rust / Leaf Spot", "Fungal reddish-brown spots under leaves.",
+        "Yellowing / Overwatering", "Soggy soil or root stress.",
+        "White Scale / Mildew", "Pale waxy scale insects or mild mildew."
+    ),
+    "Dates (Date Palm)": _build_entry(
+        "Graphiola Leaf Spot", "Fungal dark brown spots on older fronds.",
+        "Yellowing / Nutrient Deficiency", "Potassium/Magnesium shortage.",
+        "White Scale Coating", "Pale scale clusters on frond surfaces."
+    ),
+    "Cashew": _build_entry(
+        "Anthracnose / Leaf Spot", "Fungal reddish-brown lesions on young leaves.",
+        "Yellowing / Nutrient Stress", "Poor soil fertility or drought.",
+        "Powdery Mildew", "White fungal dust on new shoots and flowers."
+    ),
+    "Almond": _build_entry(
+        "Shot Hole / Leaf Blight", "Fungal brown spots that drop out leaving holes.",
+        "Yellowing / Iron Chlorosis", "Alkaline soil or waterlogging.",
+        "Powdery Mildew", "White powdery patches on young leaves."
+    ),
+    "Pecan / Walnut": _build_entry(
+        "Leaf Blotch / Anthracnose", "Fungal dark brown patches in damp weather.",
+        "Yellowing / Zinc Deficiency", "Low soil Zinc or poor drainage.",
+        "Powdery Mildew", "White dusty fungal growth on foliage."
+    ),
+    "Peach": _build_entry(
+        "Shot Hole / Leaf Spot", "Fungal brown lesions on leaves.",
+        "Yellowing / Iron or N Deficiency", "Poor soil nutrition or wet roots.",
+        "Powdery Mildew", "White powdery fungus on new shoots."
+    ),
+    "Plum": _build_entry(
+        "Leaf Spot / Rust", "Fungal brown spots causing early leaf drop.",
+        "Yellowing / Nutrient Stress", "Low Nitrogen or Iron.",
+        "Powdery Mildew", "White dusty coating in humid weather."
+    ),
+    "Pear": _build_entry(
+        "Pear Scab / Leaf Spot", "Fungal dark olive-brown lesions.",
+        "Yellowing / Iron Chlorosis", "Alkaline soil or overwatering.",
+        "Powdery Mildew", "White fungal coating on tender tips."
+    ),
+    "Black Pepper": _build_entry(
+        "Anthracnose / Leaf Spot", "Fungal dark brown spots in monsoon rain.",
+        "Yellowing / Slow Wilt Stress", "Poor drainage or nematode/root rot.",
+        "Pale Surface Coating", "Humidity-driven surface fungi or mealybugs."
+    ),
+    "Cardamom": _build_entry(
+        "Leaf Blotch / Leaf Spot", "Fungal dark brown blotches in heavy shade.",
+        "Yellowing / Katte Virus or Drainage", "Aphid-spread virus or soggy soil.",
+        "Pale Fungal Coating", "Excess shade and high moisture stress."
+    ),
+    "Clove": _build_entry(
+        "Leaf Spot / Blight", "Fungal reddish-brown spots on leaves.",
+        "Yellowing / Root Stress", "Poor drainage or drought.",
+        "Pale Surface Coating", "Surface fungus in dense, humid canopies."
+    ),
+    "Nutmeg": _build_entry(
+        "Leaf Spot / Shot Hole", "Fungal brown spots in wet weather.",
+        "Yellowing / Nutrient Deficiency", "Low Nitrogen/Potassium or waterlogging.",
+        "Pale Surface Coating", "High-humidity fungal buildup."
+    ),
+    "Cinnamon": _build_entry(
+        "Stripe Canker / Leaf Spot", "Fungal brown spots on tender leaves.",
+        "Yellowing / Root Stress", "Poor soil drainage.",
+        "Pale Surface Coating", "Surface fungi in dense shade."
+    ),
+    "Sesame (Til)": _build_entry(
+        "Alternaria / Cercospora Leaf Spot", "Fungal dark brown spots on foliage.",
+        "Yellowing / Phyllody or Water Stress", "Soggy soil or leafhopper stress.",
+        "Powdery Mildew", "White dusty fungal growth on leaves."
+    ),
+    "Castor": _build_entry(
+        "Cercospora / Alternaria Leaf Spot", "Fungal brown circular lesions.",
+        "Yellowing / Nutrient Stress", "Low Nitrogen or waterlogging.",
+        "Powdery Mildew", "White powdery patches in cool nights."
+    ),
+    "Safflower": _build_entry(
+        "Alternaria Leaf Spot / Rust", "Fungal dark brown spots in humid weather.",
+        "Yellowing / Wilt or Water Stress", "Poor drainage or soil-borne wilt.",
+        "Powdery Mildew", "White fungal dust on leaves."
+    ),
+    "Flax (Linseed)": _build_entry(
+        "Leaf Spot / Rust", "Fungal brown/rusty pustules on leaves.",
+        "Yellowing / Wilt Stress", "Waterlogging or Fusarium wilt.",
+        "Powdery Mildew", "White powdery coating on stems and leaves."
+    ),
+    "Jute": _build_entry(
+        "Leaf Spot / Stem Rot Stress", "Fungal brown spots in warm, wet fields.",
+        "Yellowing / Waterlogging", "Poor drainage or low Nitrogen.",
+        "Powdery Mildew", "White fungal dust in dense stands."
+    ),
+    "Tobacco": _build_entry(
+        "Brown Spot / Frogeye Leaf Spot", "Fungal brown circular spots with pale centers.",
+        "Yellowing / Mosaic or N Stress", "Nutrient imbalance or viral stress.",
+        "Powdery Mildew", "White dusty patches in shaded lower leaves."
+    ),
+    "Rubber": _build_entry(
+        "Bird's Eye / Corynespora Leaf Spot", "Fungal dark brown spots causing leaf fall.",
+        "Yellowing / Nutrient Deficiency", "Magnesium/Nitrogen shortage.",
+        "Powdery Mildew", "White dusty fungal growth on young flushes."
+    ),
+    "Neem": _build_entry(
+        "Leaf Spot / Blight", "Fungal brown spots during prolonged rain.",
+        "Yellowing / Seasonal or Root Stress", "Overwatering or compacted soil.",
+        "Powdery Mildew", "White powdery coating on tender leaves."
+    ),
+    "Aloe Vera": _build_entry(
+        "Leaf Spot / Soft Rot", "Fungal brown/black sunken spots from excess moisture.",
+        "Yellowing / Overwatering", "Soggy soil or poor pot drainage.",
+        "White Scale / Mealybug", "Waxy white insect clusters at leaf base."
+    ),
+    "Tulsi (Holy Basil)": _build_entry(
+        "Leaf Spot / Blight", "Fungal dark brown spots in high humidity.",
+        "Yellowing / Overwatering or N Shortage", "Poor drainage or depleted potting mix.",
+        "Powdery / Downy Mildew", "White dusty or pale fuzzy patches on leaves."
+    ),
+    "Marigold": _build_entry(
+        "Alternaria Leaf Spot", "Fungal dark brown spots on lower leaves.",
+        "Yellowing / Overwatering or Mites", "Soggy soil or spider mite feeding.",
+        "Powdery Mildew", "White powdery fungal dust on leaves."
+    ),
+    "Hibiscus": _build_entry(
+        "Leaf Spot / Blight", "Fungal dark spots with yellow halos.",
+        "Yellowing / Iron Shortage or Pests", "Nutrient deficiency or overwatering.",
+        "White Mealybug / Mildew", "Cottony white mealybugs or powdery mildew."
+    ),
+    "Jasmine": _build_entry(
+        "Leaf Spot / Blight", "Fungal brown spots during monsoon.",
+        "Yellowing / Iron Chlorosis", "Alkaline soil or poor drainage.",
+        "Powdery Mildew", "White dusty coating on buds and leaves."
+    )
+    }
