@@ -1,143 +1,24 @@
-import streamlit as st
+import base64
+import io
+import os
+
 import cv2
 import numpy as np
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from PIL import Image, ImageOps, UnidentifiedImageError
-import base64
-import os
+
 from diseases import CROP_DISEASES
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+STATIC_DIR = os.path.join(BASE_DIR, "static")
 
-# Page setup
-st.set_page_config(page_title="Kisan Leaf Doctor", page_icon="🌿", layout="centered")
+app = FastAPI(title="Kisan Leaf Doctor", version="2.0.0")
 
-def set_farmer_theme(image_file="background.jpg"):
-    """Apply custom frosted-glass farmer UI theme with optional background image."""
-    image_path = image_file if os.path.isabs(image_file) else os.path.join(BASE_DIR, image_file)
-    bg_css = ""
-    if os.path.exists(image_path):
-        ext = os.path.splitext(image_path)[1].lower().lstrip(".")
-        mime_ext = "jpeg" if ext in ("jpg", "jpeg") else (ext or "jpeg")
-        with open(image_path, "rb") as f:
-            encoded = base64.b64encode(f.read()).decode()
-        bg_css = f"""
-        .stApp {{
-            background: linear-gradient(rgba(15, 28, 18, 0.55), rgba(15, 28, 18, 0.65)),
-                        url("data:image/{mime_ext};base64,{encoded}");
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
-        }}
-        """
+if os.path.isdir(STATIC_DIR):
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
-    st.markdown(f"""
-    <style>
-        {bg_css}
-
-        /* Clean frosted-glass main card for readability */
-        .block-container {{
-            background: rgba(255, 255, 255, 0.92);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border-radius: 18px;
-            padding: 2.2rem 2.5rem;
-            margin-top: 2rem;
-            margin-bottom: 2rem;
-            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
-            border: 1px solid rgba(255, 255, 255, 0.6);
-            max-width: 820px;
-        }}
-
-        /* Force dark, readable text inside the light card (fixes Dark Mode washout) */
-        .block-container,
-        .block-container p,
-        .block-container li,
-        .block-container label,
-        .block-container span,
-        .block-container div[data-testid="stMetricValue"],
-        .block-container div[data-testid="stMetricLabel"],
-        .block-container button[data-baseweb="tab"] p {{
-            color: #1B2A21 !important;
-        }}
-
-        /* Crisp earthy headings */
-        h1 {{
-            color: #1B4332 !important;
-            font-weight: 800 !important;
-            letter-spacing: -0.5px;
-            text-align: center;
-        }}
-        h2, h3, h4 {{
-            color: #2D6A4F !important;
-            font-weight: 700 !important;
-        }}
-
-        /* Primary action button styling */
-        div.stButton > button[kind="primary"] {{
-            background-color: #2D6A4F !important;
-            border: none !important;
-            border-radius: 10px !important;
-            padding: 0.65rem 1.2rem !important;
-            font-size: 1.05rem !important;
-            font-weight: 600 !important;
-            transition: all 0.2s ease;
-        }}
-        div.stButton > button[kind="primary"],
-        div.stButton > button[kind="primary"] p,
-        div.stButton > button[kind="primary"] span {{
-            color: #FFFFFF !important;
-        }}
-        div.stButton > button[kind="primary"]:hover {{
-            background-color: #1B4332 !important;
-            transform: translateY(-1px);
-            box-shadow: 0 6px 16px rgba(27, 67, 50, 0.35);
-        }}
-
-        /* Clean metric cards */
-        div[data-testid="stMetric"] {{
-            background: rgba(232, 245, 233, 0.92);
-            padding: 12px 14px;
-            border-radius: 12px;
-            border-left: 4px solid #2D6A4F;
-        }}
-
-        /* Subtle file uploader styling */
-        section[data-testid="stFileUploaderDropzone"] {{
-            background-color: rgba(240, 247, 244, 0.95);
-            border: 2px dashed #52B788;
-            border-radius: 12px;
-        }}
-        section[data-testid="stFileUploaderDropzone"] button {{
-            background-color: #FFFFFF !important;
-            color: #1B4332 !important;
-            border: 1px solid #52B788 !important;
-        }}
-
-        /* Mobile-friendly padding */
-        @media (max-width: 640px) {{
-            .block-container {{
-                padding: 1.2rem 1rem;
-                margin-top: 0.8rem;
-                border-radius: 12px;
-            }}
-        }}
-    </style>
-    """, unsafe_allow_html=True)
-
-# Apply the custom farmer UI theme
-set_farmer_theme("background.jpg")
-
-st.title("🌿 Kisan Leaf Doctor")
-st.markdown(
-    "<p style='text-align:center; color:#2D3A31; font-size:1.05rem;'>"
-    "Select your crop and upload a clear photo of a single leaf for a non-AI "
-    "<b>spot, size, and location</b> health check."
-    "</p>",
-    unsafe_allow_html=True
-)
-
-# 1. Farmer selects the plant name
-crop_name = st.selectbox("Step 1: Select Plant / Crop Name", list(CROP_DISEASES.keys()))
 
 def _prepare_rgb_image(pil_image):
     """Normalize EXIF orientation and composite transparent channels onto white."""
@@ -288,73 +169,77 @@ def extract_and_analyze_spots(pil_image, crop_name="General / Other Crop"):
 
     return diagnosis, stats, spot_info, annotated_leaf
 
-# 2. Upload leaf image
-uploaded_file = st.file_uploader("Step 2: Upload a leaf photo (JPG, JPEG, PNG)", type=["jpg", "jpeg", "png"])
 
-if uploaded_file is not None:
+def _encode_image_data_url(pil_or_array, fmt="PNG"):
+    """Encode an image or RGB NumPy array as a base64 data URL."""
+    img = Image.fromarray(pil_or_array) if isinstance(pil_or_array, np.ndarray) else pil_or_array
+    buf = io.BytesIO()
+    img.save(buf, format=fmt)
+    b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+    mime = "image/jpeg" if fmt.upper() == "JPEG" else "image/png"
+    return f"data:{mime};base64,{b64}"
+
+
+@app.get("/")
+def serve_home():
+    """Serve the main web application UI."""
+    index_path = os.path.join(STATIC_DIR, "index.html")
+    if not os.path.exists(index_path):
+        raise HTTPException(status_code=404, detail="Frontend index.html not found")
+    return FileResponse(index_path)
+
+
+@app.get("/api/health")
+def health_check():
+    """Health check endpoint."""
+    return {"status": "ok", "crop_count": len(CROP_DISEASES)}
+
+
+@app.get("/api/crops")
+def list_crops():
+    """Return all supported plant/crop names in display order."""
+    return {"crops": list(CROP_DISEASES.keys())}
+
+
+@app.post("/api/analyze")
+async def analyze_leaf(
+    crop_name: str = Form("General / Other Crop"),
+    file: UploadFile = File(...),
+):
+    """Analyze an uploaded leaf photo and return spot metrics and treatment advice."""
+    raw_bytes = await file.read()
+    if not raw_bytes:
+        raise HTTPException(status_code=400, detail="Empty file uploaded.")
+
     try:
-        image = ImageOps.exif_transpose(Image.open(uploaded_file))
-    except (UnidentifiedImageError, OSError, ValueError):
-        st.error("Unable to read the uploaded file as a valid image. Please upload a clear JPG or PNG photo.")
-        image = None
+        image = Image.open(io.BytesIO(raw_bytes))
+        rgb_image = _prepare_rgb_image(image)
+    except (UnidentifiedImageError, OSError, ValueError) as exc:
+        raise HTTPException(
+            status_code=400,
+            detail="Unable to read the uploaded file as a valid image. Please upload a clear JPG or PNG photo.",
+        ) from exc
 
-    if image is not None and st.button("Check Plant Health", type="primary", width="stretch"):
-        diagnosis, stats, spot_info, annotated_leaf = extract_and_analyze_spots(image, crop_name)
-        details = CROP_DISEASES[crop_name][diagnosis]
+    selected_crop = crop_name if crop_name in CROP_DISEASES else "General / Other Crop"
+    diagnosis, stats, spot_info, annotated_leaf = extract_and_analyze_spots(rgb_image, selected_crop)
+    details = CROP_DISEASES[selected_crop][diagnosis]
 
-        img_col1, img_col2 = st.columns(2)
-        with img_col1:
-            st.image(image, caption="Original Photo", width="stretch")
-        with img_col2:
-            st.image(annotated_leaf, caption="Detected Leaf & Diseased Spots (Red Outline)", width="stretch")
+    preview = rgb_image.copy()
+    preview.thumbnail((600, 600))
 
-        st.divider()
-        if not spot_info["leaf_detected"]:
-            st.warning(
-                "Could not clearly detect a leaf in this photo. Please upload a closer, "
-                "well-lit photo of a single leaf against a plain contrasting background."
-            )
-        else:
-            st.subheader(f"Plant: {crop_name}")
-            if diagnosis == "Healthy Leaf":
-                st.success(f"### Result: {diagnosis}")
-            else:
-                st.warning(f"### Possible Issue: {diagnosis}")
+    return {
+        "crop_name": selected_crop,
+        "diagnosis": diagnosis,
+        "is_healthy": diagnosis == "Healthy Leaf",
+        "stats": stats,
+        "spot_info": spot_info,
+        "details": details,
+        "original_image": _encode_image_data_url(preview, fmt="JPEG"),
+        "annotated_image": _encode_image_data_url(annotated_leaf, fmt="PNG"),
+    }
 
-            # Spot Analysis Metrics
-            st.markdown("#### 🔎 Diseased Spot Analysis")
-            s1, s2, s3 = st.columns(3)
-            s1.metric("Spots Detected", spot_info["count"])
-            s2.metric("Largest Spot Size", f"{spot_info['largest_pct']}% of leaf")
-            s3.metric("Location", spot_info["location"])
-            st.caption(f"**Pattern:** {spot_info['pattern']}")
 
-            # Reason & Cause
-            col1, col2 = st.columns(2)
-            with col1:
-                st.markdown("#### 🔍 Why this was detected")
-                st.write(details["reason"])
-            with col2:
-                st.markdown("#### 🦠 Likely Cause")
-                st.write(details["cause"])
+if __name__ == "__main__":
+    import uvicorn
 
-            # Natural vs Scientific Solutions Tabs
-            st.markdown("#### ✅ Recommended Solutions")
-            tab_natural, tab_scientific = st.tabs(["🌿 Natural / Home Remedies", "🧪 Scientific / Chemical Solutions"])
-
-            with tab_natural:
-                for item in details.get("natural_solutions", []):
-                    st.markdown(f"- {item}")
-
-            with tab_scientific:
-                for item in details.get("scientific_solutions", []):
-                    st.markdown(f"- {item}")
-                st.caption("⚠️ Always follow the dosage, safety gear, and waiting-period instructions printed on the product label. Consider confirming with a local agricultural officer before applying chemicals.")
-
-            # Leaf Color Breakdown
-            st.markdown("#### 📊 Leaf Color Breakdown (Leaf Only)")
-            c1, c2, c3, c4 = st.columns(4)
-            c1.metric("Green", f"{stats['Green']}%")
-            c2.metric("Yellow", f"{stats['Yellow']}%")
-            c3.metric("Brown", f"{stats['Brown']}%")
-            c4.metric("White", f"{stats['White']}%")
+    uvicorn.run("app:app", host="127.0.0.1", port=8000, reload=True)

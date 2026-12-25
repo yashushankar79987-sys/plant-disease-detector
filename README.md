@@ -1,25 +1,20 @@
 # Kisan Leaf Doctor
 
-A lightweight, non-AI plant leaf disease detector built with Streamlit and OpenCV. Farmers select a crop, upload a leaf photo, and get spot count, lesion size, edge-vs-center location, color breakdown, and both natural and scientific treatment guidance.
+A lightweight, non-AI plant leaf disease detector built with FastAPI and OpenCV, deployed on Vercel. Farmers select from 101 crops, upload or capture a leaf photo, and get spot count, lesion size, edge-vs-center location, color breakdown, and natural and scientific treatment guidance.
 
 ## Run Locally
 
 ```bash
 pip install -r requirements.txt
-streamlit run app.py
+uvicorn app:app --reload
 ```
 
-## Deploy
+Open `http://127.0.0.1:8000`.
 
-### Streamlit Community Cloud
-1. Push this folder to a GitHub repository.
-2. Go to [share.streamlit.io](https://share.streamlit.io) and select your repository with main file `app.py`.
+## Project Structure
 
-### Docker
-```bash
-docker build -t kisan-leaf-doctor .
-docker run -p 8501:8501 kisan-leaf-doctor
-```
-
-### Render / Railway / PaaS
-Uses `Procfile` and `requirements.txt` automatically.
+- `app.py` — FastAPI backend and OpenCV leaf/spot analyzer
+- `diseases.py` — 101-crop disease and treatment database
+- `static/index.html` — Responsive web UI (mobile camera + desktop upload)
+- `static/background.jpg` — Background image
+- `vercel.json` — Vercel Python Function configuration

@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌿 Kisan Leaf Doctor</title>
+  <style>
+    :root {
+      --green-dark: #1B4332;
+      --green-main: #2D6A4F;
+      --green-accent: #52B788;
+      --green-soft: #E8F5E9;
+      --text-main: #1B2A21;
+      --text-muted: #4A5D52;
+      --card-bg: rgba(255, 255, 255, 0.93);
+      --warn-bg: #FFF8E1;
+      --warn-border: #F59E0B;
+      --ok-bg: #E8F5E9;
+      --ok-border: #2E7D32;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      color: var(--text-main);
+      background:
+        linear-gradient(rgba(15, 28, 18, 0.56), rgba(15, 28, 18, 0.68)),
+        url("/static/background.jpg") center / cover fixed no-repeat;
+      background-color: #1B4332;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 840px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 18px;
+      padding: 2.2rem 2.4rem;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+    }
+
+    h1 {
+      margin: 0 0 0.4rem;
+      color: var(--green-dark);
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      text-align: center;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #2D3A31;
+      font-size: 1.03rem;
+      margin: 0 0 1.6rem;
+      line-height: 1.5;
+    }
+
+    .field-group {
+      margin-bottom: 1.25rem;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      color: var(--green-dark);
+      margin-bottom: 0.45rem;
+      font-size: 0.96rem;
+    }
+
+    .crop-controls {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 0.65rem;
+    }
+
+    input[type="search"],
+    select {
+      width: 100%;
+      padding: 0.7rem 0.85rem;
+      border-radius: 10px;
+      border: 1.5px solid #B7E4C7;
+      background: #FFFFFF;
+      color: var(--text-main);
+      font-size: 0.98rem;
+      outline: none;
+    }
+
+    input[type="search"]:focus,
+    select:focus {
+      border-color: var(--green-main);
+      box-shadow: 0 0 0 3px rgba(45, 106, 79, 0.15);
+    }
+
+    .dropzone {
+      background: rgba(240, 247, 244, 0.95);
+      border: 2px dashed var(--green-accent);
+      border-radius: 14px;
+      padding: 1.35rem;
+      text-align: center;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--green-dark);
+      background: #E2F3EA;
+    }
+
+    .upload-actions {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 0.75rem;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: #FFFFFF;
+      color: var(--green-dark);
+      border: 1.5px solid var(--green-accent);
+      border-radius: 10px;
+      padding: 0.55rem 1rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--green-soft);
+    }
+
+    .file-meta {
+      margin-top: 0.65rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 1rem;
+      background: var(--green-main);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 10px;
+      padding: 0.85rem 1.2rem;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--green-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(27, 67, 50, 0.3);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .divider {
+      border: 0;
+      border-top: 1px solid rgba(45, 106, 79, 0.2);
+      margin: 1.6rem 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    .photo-card {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 0.6rem;
+      border: 1px solid rgba(45, 106, 79, 0.16);
+      text-align: center;
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: 260px;
+      object-fit: contain;
+      border-radius: 8px;
+      background: #F6FAF7;
+    }
+
+    .photo-caption {
+      margin-top: 0.45rem;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .alert {
+      padding: 1rem 1.15rem;
+      border-radius: 12px;
+      margin: 0.75rem 0 1.25rem;
+      border-left: 5px solid;
+    }
+
+    .alert-success {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: #1B4332;
+    }
+
+    .alert-warning {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: #6B4400;
+    }
+
+    .alert-error {
+      background: #FEE2E2;
+      border-color: #DC2626;
+      color: #7F1D1D;
+    }
+
+    .alert h3 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .section-title {
+      color: var(--green-main);
+      margin: 1.35rem 0 0.65rem;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .metric-card {
+      background: rgba(232, 245, 233, 0.92);
+      padding: 0.85rem 0.95rem;
+      border-radius: 12px;
+      border-left: 4px solid var(--green-main);
+    }
+
+    .metric-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .metric-value {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .caption-note {
+      margin-top: 0.55rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .info-box {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(45, 106, 79, 0.16);
+      border-radius: 12px;
+      padding: 0.95rem 1.05rem;
+      line-height: 1.5;
+    }
+
+    .info-box h4 {
+      margin: 0 0 0.45rem;
+      color: var(--green-main);
+    }
+
+    .info-box p {
+      margin: 0;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      border-bottom: 2px solid #D8EDE1;
+      margin-bottom: 0.85rem;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      padding: 0.6rem 0.95rem;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+    }
+
+    .tab-btn.active {
+      color: var(--green-dark);
+      border-bottom-color: var(--green-main);
+    }
+
+    .tab-panel ul {
+      margin: 0.25rem 0 0;
+      padding-left: 1.25rem;
+      line-height: 1.6;
+    }
+
+    .safety-note {
+      margin-top: 0.75rem;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 680px) {
+      body {
+        padding: 0.75rem;
+      }
+      .container {
+        padding: 1.2rem 1rem;
+        border-radius: 12px;
+      }
+      h1 {
+        font-size: 1.6rem;
+      }
+      .crop-controls,
+      .grid-2,
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .photo-card img {
+        height: 210px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>🌿 Kisan Leaf Doctor</h1>
+    <p class="subtitle">
+      Select your crop and upload or take a clear photo of a single leaf for a non-AI
+      <strong>spot, size, and location</strong> health check.
+    </p>
+
+    <div class="field-group">
+      <label for="cropSelect">Step 1: Select Plant / Crop Name (<span id="cropCount">...</span> plants)</label>
+      <div class="crop-controls">
+        <input id="cropSearch" type="search" placeholder="Search plant (e.g. Tomato, Rose)..." autocomplete="off" />
+        <select id="cropSelect"></select>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label>Step 2: Upload a leaf photo (JPG, JPEG, PNG)</label>
+      <div id="dropzone" class="dropzone">
+        <div>Drag &amp; drop a leaf photo here, or choose an option below:</div>
+        <div class="upload-actions">
+          <button id="browseBtn" type="button" class="btn-secondary">📁 Choose Photo</button>
+          <button id="cameraBtn" type="button" class="btn-secondary">📷 Take Photo</button>
+        </div>
+        <input id="fileInput" type="file" accept="image/jpeg,image/png,image/*" class="hidden" />
+        <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
+        <div id="fileMeta" class="file-meta">No photo selected yet.</div>
+      </div>
+
+      <button id="analyzeBtn" type="button" class="btn-primary hidden">Check Plant Health</button>
+    </div>
+
+    <div id="errorBox" class="alert alert-error hidden"></div>
+
+    <section id="resultsSection" class="hidden">
+      <hr class="divider" />
+
+      <div class="grid-2">
+        <div class="photo-card">
+          <img id="origImg" alt="Original Leaf Photo" />
+          <div class="photo-caption">Original Photo</div>
+        </div>
+        <div class="photo-card">
+          <img id="annotatedImg" alt="Detected Leaf and Spots" />
+          <div class="photo-caption">Detected Leaf &amp; Diseased Spots (Red Outline)</div>
+        </div>
+      </div>
+
+      <hr class="divider" />
+
+      <div id="noLeafWarning" class="alert alert-warning hidden">
+        Could not clearly detect a leaf in this photo. Please upload a closer, well-lit photo of a single leaf against a plain contrasting background.
+      </div>
+
+      <div id="diagnosisContent">
+        <h2 id="plantHeading" style="color: #1B4332; margin: 0 0 0.5rem;"></h2>
+        <div id="diagnosisBanner" class="alert">
+          <h3 id="diagnosisTitle"></h3>
+        </div>
+
+        <div class="section-title">🔎 Diseased Spot Analysis</div>
+        <div class="grid-3">
+          <div class="metric-card">
+            <div class="metric-label">Spots Detected</div>
+            <div id="spotCountVal" class="metric-value"></div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Largest Spot Size</div>
+            <div id="largestSpotVal" class="metric-value"></div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Location</div>
+            <div id="locationVal" class="metric-value"></div>
+          </div>
+        </div>
+        <div id="patternNote" class="caption-note"></div>
+
+        <div class="grid-2" style="margin-top: 1.25rem;">
+          <div class="info-box">
+            <h4>🔍 Why this was detected</h4>
+            <p id="reasonText"></p>
+          </div>
+          <div class="info-box">
+            <h4>🦠 Likely Cause</h4>
+            <p id="causeText"></p>
+          </div>
+        </div>
+
+        <div class="section-title">✅ Recommended Solutions</div>
+        <div class="tabs">
+          <button type="button" class="tab-btn active" data-tab="natural">🌿 Natural / Home Remedies</button>
+          <button type="button" class="tab-btn" data-tab="scientific">🧪 Scientific / Chemical Solutions</button>
+        </div>
+        <div id="tabNatural" class="tab-panel">
+          <ul id="naturalList"></ul>
+        </div>
+        <div id="tabScientific" class="tab-panel hidden">
+          <ul id="scientificList"></ul>
+          <p class="safety-note">
+            ⚠️ Always follow the dosage, safety gear, and waiting-period instructions printed on the product label. Consider confirming with a local agricultural officer before applying chemicals.
+          </p>
+        </div>
+
+        <div class="section-title">📊 Leaf Color Breakdown (Leaf Only)</div>
+        <div class="grid-4">
+          <div class="metric-card">
+            <div class="metric-label">Green</div>
+            <div id="greenPct" class="metric-value"></div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Yellow</div>
+            <div id="yellowPct" class="metric-value"></div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Brown</div>
+            <div id="brownPct" class="metric-value"></div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">White</div>
+            <div id="whitePct" class="metric-value"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const cropSearch = document.getElementById("cropSearch");
+    const cropSelect = document.getElementById("cropSelect");
+    const cropCount = document.getElementById("cropCount");
+    const dropzone = document.getElementById("dropzone");
+    const browseBtn = document.getElementById("browseBtn");
+    const cameraBtn = document.getElementById("cameraBtn");
+    const fileInput = document.getElementById("fileInput");
+    const cameraInput = document.getElementById("cameraInput");
+    const fileMeta = document.getElementById("fileMeta");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const errorBox = document.getElementById("errorBox");
+    const resultsSection = document.getElementById("resultsSection");
+
+    let allCrops = [];
+    let selectedFile = null;
+
+    async function loadCrops() {
+      try {
+        const res = await fetch("/api/crops");
+        const data = await res.json();
+        allCrops = data.crops || [];
+        cropCount.textContent = allCrops.length;
+        renderCropOptions(allCrops);
+      } catch (err) {
+        showError("Failed to load crop list. Please refresh the page.");
+      }
+    }
+
+    function renderCropOptions(crops) {
+      const current = cropSelect.value;
+      cropSelect.innerHTML = "";
+      if (!crops.length) {
+        const opt = document.createElement("option");
+        opt.value = "General / Other Crop";
+        opt.textContent = "No matching plant (use General / Other Crop)";
+        cropSelect.appendChild(opt);
+        return;
+      }
+      for (const crop of crops) {
+        const opt = document.createElement("option");
+        opt.value = crop;
+        opt.textContent = crop;
+        cropSelect.appendChild(opt);
+      }
+      if (crops.includes(current)) {
+        cropSelect.value = current;
+      }
+    }
+
+    cropSearch.addEventListener("input", () => {
+      const q = cropSearch.value.trim().toLowerCase();
+      const filtered = q
+        ? allCrops.filter((c) => c.toLowerCase().includes(q))
+        : allCrops;
+      renderCropOptions(filtered);
+    });
+
+    browseBtn.addEventListener("click", () => fileInput.click());
+    cameraBtn.addEventListener("click", () => cameraInput.click());
+
+    function handleSelectedFile(file) {
+      if (!file) return;
+      selectedFile = file;
+      const kb = Math.round(file.size / 1024);
+      fileMeta.textContent = `Selected: ${file.name} (${kb} KB)`;
+      analyzeBtn.classList.remove("hidden");
+      errorBox.classList.add("hidden");
+    }
+
+    fileInput.addEventListener("change", (e) => handleSelectedFile(e.target.files[0]));
+    cameraInput.addEventListener("change", (e) => handleSelectedFile(e.target.files[0]));
+
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleSelectedFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    async function resizeImageForUpload(file, maxDim = 1000) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            const scale = maxDim / Math.max(width, height);
+            width = Math.round(width * scale);
+            height = Math.round(height * scale);
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+          canvas.toBlob(
+            (blob) => {
+              if (!blob) return reject(new Error("Image encoding failed"));
+              resolve(new File([blob], "leaf.jpg", { type: "image/jpeg" }));
+            },
+            "image/jpeg",
+            0.9
+          );
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          resolve(file);
+        };
+        img.src = url;
+      });
+    }
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.classList.remove("hidden");
+    }
+
+    analyzeBtn.addEventListener("click", async () => {
+      if (!selectedFile) return;
+      errorBox.classList.add("hidden");
+      analyzeBtn.disabled = true;
+      analyzeBtn.textContent = "Analyzing leaf...";
+
+      try {
+        const uploadFile = await resizeImageForUpload(selectedFile);
+        const formData = new FormData();
+        formData.append("crop_name", cropSelect.value || "General / Other Crop");
+        formData.append("file", uploadFile);
+
+        const res = await fetch("/api/analyze", {
+          method: "POST",
+          body: formData,
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || "Analysis failed.");
+        }
+        renderResults(data);
+      } catch (err) {
+        showError(err.message || "Unable to analyze the image. Please try another photo.");
+      } finally {
+        analyzeBtn.disabled = false;
+        analyzeBtn.textContent = "Check Plant Health";
+      }
+    });
+
+    function renderList(el, items) {
+      el.innerHTML = "";
+      for (const item of items || []) {
+        const li = document.createElement("li");
+        li.textContent = item;
+        el.appendChild(li);
+      }
+    }
+
+    function renderResults(data) {
+      resultsSection.classList.remove("hidden");
+      document.getElementById("origImg").src = data.original_image;
+      document.getElementById("annotatedImg").src = data.annotated_image;
+
+      const noLeaf = document.getElementById("noLeafWarning");
+      const diagContent = document.getElementById("diagnosisContent");
+
+      if (!data.spot_info.leaf_detected) {
+        noLeaf.classList.remove("hidden");
+        diagContent.classList.add("hidden");
+        return;
+      }
+
+      noLeaf.classList.add("hidden");
+      diagContent.classList.remove("hidden");
+
+      document.getElementById("plantHeading").textContent = `Plant: ${data.crop_name}`;
+      const banner = document.getElementById("diagnosisBanner");
+      const title = document.getElementById("diagnosisTitle");
+      if (data.is_healthy) {
+        banner.className = "alert alert-success";
+        title.textContent = `Result: ${data.diagnosis}`;
+      } else {
+        banner.className = "alert alert-warning";
+        title.textContent = `Possible Issue: ${data.diagnosis}`;
+      }
+
+      document.getElementById("spotCountVal").textContent = data.spot_info.count;
+      document.getElementById("largestSpotVal").textContent = `${data.spot_info.largest_pct}% of leaf`;
+      document.getElementById("locationVal").textContent = data.spot_info.location;
+      document.getElementById("patternNote").innerHTML = `<strong>Pattern:</strong> ${data.spot_info.pattern}`;
+
+      document.getElementById("reasonText").textContent = data.details.reason;
+      document.getElementById("causeText").textContent = data.details.cause;
+
+      renderList(document.getElementById("naturalList"), data.details.natural_solutions);
+      renderList(document.getElementById("scientificList"), data.details.scientific_solutions);
+
+      document.getElementById("greenPct").textContent = `${data.stats.Green}%`;
+      document.getElementById("yellowPct").textContent = `${data.stats.Yellow}%`;
+      document.getElementById("brownPct").textContent = `${data.stats.Brown}%`;
+      document.getElementById("whitePct").textContent = `${data.stats.White}%`;
+
+      resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const isNat = btn.dataset.tab === "natural";
+        document.getElementById("tabNatural").classList.toggle("hidden", !isNat);
+        document.getElementById("tabScientific").classList.toggle("hidden", isNat);
+      });
+    });
+
+    loadCrops();
+  </script>
+</body>
+</html>
