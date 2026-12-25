@@ -46,28 +46,29 @@ def extract_and_analyze_spots(pil_image, crop_name="General / Other Crop"):
     img_rgb = cv2.resize(img_rgb, (400, 400))
     hsv = cv2.cvtColor(img_rgb, cv2.COLOR_RGB2HSV)
 
-    # --- Step A: Isolate the leaf (remove background) ---
+    # --- Step A: Isolate the leaf anchored to actual plant foliage ---
+    # Start from green/yellow-green plant hues (20..92) so skin, wood, soil, and
+    # non-plant objects are not mistaken for a leaf.
     sat_mask = cv2.inRange(hsv[:, :, 1], 45, 255)
-    hue_mask = cv2.inRange(hsv[:, :, 0], 5, 95)
-    rough_mask = cv2.bitwise_and(sat_mask, hue_mask)
+    val_mask = cv2.inRange(hsv[:, :, 2], 25, 255)
+    plant_hue_mask = cv2.inRange(hsv[:, :, 0], 20, 92)
+    foliage_mask = cv2.bitwise_and(cv2.bitwise_and(sat_mask, val_mask), plant_hue_mask)
 
-    kernel = np.ones((5, 5), np.uint8)
-    rough_mask = cv2.morphologyEx(rough_mask, cv2.MORPH_CLOSE, kernel)
-    rough_mask = cv2.morphologyEx(rough_mask, cv2.MORPH_OPEN, kernel)
+    kernel = np.ones((7, 7), np.uint8)
+    foliage_mask = cv2.morphologyEx(foliage_mask, cv2.MORPH_CLOSE, kernel)
+    foliage_mask = cv2.morphologyEx(foliage_mask, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
 
-    contours, _ = cv2.findContours(rough_mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-    leaf_mask = np.zeros_like(rough_mask)
+    foliage_contours, _ = cv2.findContours(foliage_mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    leaf_mask = np.zeros_like(foliage_mask)
     largest_contour_area = 0.0
-    if contours:
-        largest_contour = max(contours, key=cv2.contourArea)
-        largest_contour_area = float(cv2.contourArea(largest_contour))
-        cv2.drawContours(leaf_mask, [largest_contour], -1, 255, thickness=cv2.FILLED)
-    else:
-        leaf_mask = np.ones((400, 400), dtype=np.uint8) * 255
+    if foliage_contours:
+        largest_foliage = max(foliage_contours, key=cv2.contourArea)
+        largest_contour_area = float(cv2.contourArea(largest_foliage))
+        cv2.drawContours(leaf_mask, [largest_foliage], -1, 255, thickness=cv2.FILLED)
 
     total_leaf_pixels = max(int(np.count_nonzero(leaf_mask)), 1)
 
-    # --- Step B: Color masks strictly inside the leaf ---
+    # --- Step B: Color masks & Excess Green (ExG) check strictly inside the leaf ---
     green_mask = cv2.bitwise_and(cv2.inRange(hsv, np.array([35, 40, 40]), np.array([85, 255, 255])), leaf_mask)
     yellow_mask = cv2.bitwise_and(cv2.inRange(hsv, np.array([20, 45, 40]), np.array([34, 255, 255])), leaf_mask)
     brown_mask = cv2.bitwise_and(cv2.inRange(hsv, np.array([5, 45, 15]), np.array([19, 255, 245])), leaf_mask)
@@ -78,9 +79,24 @@ def extract_and_analyze_spots(pil_image, crop_name="General / Other Crop"):
     brown_pct = (np.count_nonzero(brown_mask) / total_leaf_pixels) * 100.0
     white_pct = (np.count_nonzero(white_mask) / total_leaf_pixels) * 100.0
 
+    # Excess Green index (2G - R - B) separates true chlorophyll foliage from skin, wood, bricks, and plastic
+    r_ch = img_rgb[:, :, 0].astype(np.int16)
+    g_ch = img_rgb[:, :, 1].astype(np.int16)
+    b_ch = img_rgb[:, :, 2].astype(np.int16)
+    exg_mask = ((2 * g_ch - r_ch - b_ch) >= 15) & (g_ch > b_ch + 5) & (leaf_mask > 0)
+    exg_pct = (np.count_nonzero(exg_mask) / total_leaf_pixels) * 100.0
+
+    leaf_area_pct = (largest_contour_area / (400.0 * 400.0)) * 100.0
+    gray = cv2.cvtColor(img_rgb, cv2.COLOR_RGB2GRAY)
+    leaf_texture_std = float(np.std(gray[leaf_mask > 0])) if np.any(leaf_mask > 0) else 0.0
+
+    is_solid_wall = leaf_area_pct > 97.5 and leaf_texture_std < 10.0
     leaf_detected = (
-        largest_contour_area >= 800.0
-        and (green_pct + yellow_pct + brown_pct) >= 5.0
+        largest_contour_area >= 2400.0
+        and not is_solid_wall
+        and green_pct >= 8.0
+        and exg_pct >= 10.0
+        and not (brown_pct > 55.0 and green_pct < 15.0)
     )
 
     # --- Step C: Diseased spot counting & size (OpenCV Contours) ---
@@ -222,6 +238,15 @@ async def analyze_leaf(
 
     selected_crop = crop_name if crop_name in CROP_DISEASES else "General / Other Crop"
     diagnosis, stats, spot_info, annotated_leaf = extract_and_analyze_spots(rgb_image, selected_crop)
+    if not spot_info["leaf_detected"]:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                "No plant leaf detected. Please upload a clear photo of a plant leaf — "
+                "non-plant objects (such as hands, people, walls, or other items) cannot be analyzed."
+            ),
+        )
+
     details = CROP_DISEASES[selected_crop][diagnosis]
 
     preview = rgb_image.copy()

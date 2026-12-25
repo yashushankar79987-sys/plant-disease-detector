@@ -145,6 +145,8 @@
       margin-top: 0.65rem;
       font-size: 0.9rem;
       color: var(--text-muted);
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     .btn-primary {
@@ -634,6 +636,7 @@
         });
         const data = await res.json();
         if (!res.ok) {
+          resultsSection.classList.add("hidden");
           throw new Error(data.detail || "Analysis failed.");
         }
         renderResults(data);
